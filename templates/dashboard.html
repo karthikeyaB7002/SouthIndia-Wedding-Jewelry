@@ -1,0 +1,453 @@
+{% extends "base.html" %}
+{% from "_artwork.html" import render_jewelry_svg %}
+
+{% block title %}Dashboard | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dash-banner {
+    background: linear-gradient(135deg, #1B1510 0%, #0A0807 100%);
+    color: var(--text-main);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    border: 1.5px solid var(--border-gold-strong);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .dash-banner h1 {
+    font-size: clamp(1.95rem, 3.2vw, 2.55rem);
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 8px 0 4px;
+  }
+  .dash-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+  .stat-card {
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: transform 0.25s var(--ease), border-color 0.25s;
+  }
+  .stat-card:hover { transform: translateY(-4px); border-color: var(--gold-300); }
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: var(--gold-grad);
+    color: var(--bg-black);
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+  .stat-card small {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    display: block;
+  }
+  .stat-card strong { font-size: 1.55rem; color: var(--gold-100); line-height: 1.15; }
+
+  .coupon-vault {
+    background: var(--champagne-grad);
+    color: #140F0B;
+    border-radius: 18px;
+    padding: 26px 28px;
+    margin-bottom: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    border: 1.5px solid rgba(255, 247, 222, 0.8);
+    box-shadow: var(--shadow-card);
+  }
+  .coupon-badge {
+    background: var(--bg-black);
+    color: var(--gold-300);
+    padding: 10px 18px;
+    border-radius: 11px;
+    font-family: monospace;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    border: 2px dashed var(--gold-500);
+  }
+
+  .panel { padding: 24px; margin-bottom: 24px; }
+  .panel h2 { font-size: 1.7rem; color: var(--gold-100); margin-bottom: 14px; }
+  .mini-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+  }
+  .mini-row:last-child { border-bottom: none; }
+
+  @media (max-width: 900px) { .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .dash-stats { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if is_guest_dashboard %}
+  <section class="dash-banner" data-reveal>
+    <div>
+      <span class="tag"><i class="fa-regular fa-compass"></i> Guest Mode &bull; Public Exhibition Access</span>
+      <h1>Vanakkam, Guest Visitor</h1>
+      <p style="color:var(--text-muted);font-size:0.93rem;">Explore our royal South Indian bridal jewelry collection and challenge yourself in the Heritage Quiz.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="{{ url_for('exhibition') }}" class="btn btn-gold btn-sm"><i class="fa-solid fa-gem"></i> Browse Collection</a>
+      <form method="POST" action="{{ url_for('quiz_start') }}" style="display:inline;">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-award"></i> Start Jewelry Quiz</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="coupon-vault" data-reveal>
+    <div>
+      <span class="tag" style="background:#14100C;color:var(--gold-300);">Guest Access Active</span>
+      <h2 style="font-size:1.85rem;margin:8px 0 4px;color:#0B0908;">Unlock Personal Wishlist, Cart &amp; Saved 10% Coupons</h2>
+      <p style="color:#382918;font-size:0.92rem;max-width:650px;">
+        As a guest you can browse every bridal piece and play our 10-question Heritage Quiz. Register or log in to save Wishlist items, place insured orders, and store 10% discount coupons.
+      </p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register Free</a>
+      <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Log In</a>
+    </div>
+  </section>
+
+  {% if featured %}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;" data-reveal>
+      <h2 style="font-size:1.95rem;color:var(--gold-100);">Featured Bridal Collection</h2>
+      <a href="{{ url_for('exhibition') }}" style="font-size:0.88rem;color:var(--gold-300);font-weight:700;">View Full Collection &rarr;</a>
+    </div>
+    <div class="grid-3" style="margin-bottom:28px;">
+      {% for item in featured %}
+        <article class="card jewelry-card" data-reveal>
+          <div class="jewelry-media">
+            <div class="card-badges"><span class="offer-pill">10% Off w/ Quiz</span></div>
+            <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" style="display:block;height:100%;">
+              {{ render_jewelry_svg(item.svg_type, uid='gdash-' ~ loop.index, image=item.image|default('')) }}
+            </a>
+          </div>
+          <div class="jewelry-body">
+            <span class="tag">{{ item.category }}</span>
+            <h3 class="jewelry-title"><a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a></h3>
+            <div class="jewelry-meta">{{ item.metal }} &bull; {{ item.weight_grams }}g</div>
+            <div class="jewelry-price-row"><div class="jewelry-price">{{ item.price | inr }}</div></div>
+            <div class="jewelry-actions">
+              <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" class="btn btn-gold btn-sm" style="width:100%;">Inspect Piece</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <section class="card panel" data-reveal>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+      <h2 style="margin:0;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--gold-300);margin-right:8px;"></i>Your Guest Quiz Attempts</h2>
+      <a href="{{ url_for('quiz') }}" style="font-size:0.86rem;color:var(--gold-300);font-weight:700;">Open Quiz Hub &rarr;</a>
+    </div>
+    {% if quiz_attempts %}
+      {% for att in quiz_attempts[:6] %}
+        <div class="mini-row">
+          <div>
+            <strong>{{ att.attempt_id }}</strong>
+            <div style="font-size:0.82rem;color:var(--text-muted);">
+              {{ att.created_at[:16].replace('T', ' ') }} UTC
+              {% if att.status != 'IN_PROGRESS' %}
+                &bull; Score: <strong>{{ att.score }}/{{ att.total }}</strong> ({{ att.percentage }}%)
+              {% endif %}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            {% if att.status == 'IN_PROGRESS' %}
+              <span class="tag">In Progress</span>
+              <a href="{{ url_for('quiz_attempt', attempt_id=att.attempt_id) }}" class="btn btn-gold btn-sm">Resume</a>
+            {% elif att.passed %}
+              <span class="tag tag-emerald">Passed</span>
+              <a href="{{ url_for('quiz_result', attempt_id=att.attempt_id) }}" class="btn btn-outline btn-sm">Result</a>
+            {% else %}
+              <span class="tag">Failed</span>
+              <a href="{{ url_for('quiz_result', attempt_id=att.attempt_id) }}" class="btn btn-outline btn-sm">Review</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:var(--text-muted);font-size:0.92rem;">You haven't started a quiz yet in this Guest session. Click <strong>Start Jewelry Quiz</strong> above to try 10 random questions!</p>
+    {% endif %}
+  </section>
+
+{% else %}
+  <section class="dash-banner" data-reveal>
+    <div>
+      <span class="tag"><i class="fa-solid fa-crown"></i> Patron Account &bull; {{ user.user_id }}</span>
+      <h1>Vanakkam, {{ user.full_name }}</h1>
+      <p style="color:var(--text-muted);font-size:0.92rem;">{{ user.email }} &bull; {{ user.phone }}</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="{{ url_for('profile') }}" class="btn btn-primary btn-sm"><i class="fa-regular fa-user"></i> View Profile</a>
+      <a href="{{ url_for('exhibition') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-gem"></i> Jewelry Collection</a>
+      <form method="POST" action="{{ url_for('quiz_start') }}" style="display:inline;">
+        <button type="submit" class="btn btn-gold btn-sm"><i class="fa-solid fa-award"></i> Start Quiz</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="dash-stats" data-reveal>
+    <div class="card stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-heart"></i></div>
+      <div><small>Saved Wishlist</small><strong>{{ wishlist_items | length }}</strong></div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+      <div><small>Shopping Cart</small><strong>{{ cart_count }}</strong></div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-box-open"></i></div>
+      <div><small>Bridal Orders</small><strong>{{ orders | length }}</strong></div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-ticket"></i></div>
+      <div><small>Quiz Discount</small><strong>{% if coupons %}10% OFF{% else %}Locked{% endif %}</strong></div>
+    </div>
+  </div>
+
+  {% set active_list = coupons | selectattr('effective_status', 'equalto', 'ACTIVE') | list %}
+  {% set display_coupon = active_list[0] if active_list else (coupons[0] if coupons else None) %}
+
+  <section class="coupon-vault" data-reveal>
+    {% if display_coupon %}
+      <div>
+        <span class="tag" style="background:#120E0B;color:var(--gold-300);">
+          <i class="fa-solid fa-ticket"></i> {{ display_coupon.discount_percentage }}% OFF &bull;
+          {% if user.quiz_score %}Quiz Score: {{ user.quiz_score }}/10{% else %}Heritage Quiz Reward{% endif %}
+        </span>
+        <h2 style="font-size:1.85rem;margin:8px 0 4px;color:#0B0908;">Bridal Quiz Discount Coupon</h2>
+        <p style="color:#382918;font-size:0.92rem;">
+          Status:
+          {% if display_coupon.effective_status == 'ACTIVE' %}
+            <strong style="color:#0F5A41;">ACTIVE &mdash; Ready to apply at Checkout</strong>
+          {% elif display_coupon.effective_status == 'REDEEMED' %}
+            <strong style="color:#6B3A08;">REDEEMED ({{ display_coupon.redeemed_at[:10] }})</strong>
+          {% else %}
+            <strong style="color:#991B1B;">EXPIRED</strong>
+          {% endif %}
+          &bull; Expires: <strong>{{ display_coupon.expires_at[:10] }}</strong>
+        </p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="coupon-badge" id="couponText">{{ display_coupon.coupon_code }}</div>
+        <button type="button" class="btn btn-primary btn-sm" id="copyCouponBtn"><i class="fa-regular fa-copy"></i> Copy Code</button>
+        <a href="{{ url_for('my_coupons') }}" class="btn btn-primary btn-sm">All Coupons ({{ coupons | length }})</a>
+        {% if display_coupon.effective_status == 'ACTIVE' and cart_count > 0 %}
+          <a href="{{ url_for('checkout', auto='1') }}" class="btn btn-emerald btn-sm">Apply at Checkout &rarr;</a>
+        {% endif %}
+      </div>
+    {% else %}
+      <div>
+        <span class="tag" style="background:#120E0B;color:var(--gold-300);">Reward Available</span>
+        <h2 style="font-size:1.85rem;margin:8px 0 4px;color:#0B0908;">Unlock Your 10% Bridal Jewelry Coupon</h2>
+        <p style="color:#382918;font-size:0.92rem;">
+          Answer 10 randomly selected questions from our South Indian jewelry vault and score 8/10 or higher to earn a 10% discount coupon.
+        </p>
+      </div>
+      <form method="POST" action="{{ url_for('quiz_start') }}">
+        <button type="submit" class="btn btn-primary">Start Quiz Now &rarr;</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <div class="grid-2" data-reveal>
+    <section class="card panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;"><i class="fa-regular fa-heart" style="color:var(--gold-300);margin-right:8px;"></i>Wishlist Overview</h2>
+        <a href="{{ url_for('wishlist') }}" style="font-size:0.86rem;color:var(--gold-300);font-weight:700;">View All &rarr;</a>
+      </div>
+      {% if wishlist_items %}
+        {% for item in wishlist_items[:5] %}
+          <div class="mini-row">
+            <div>
+              <strong>{{ item.name }}</strong>
+              <div style="font-size:0.82rem;color:var(--text-muted);">{{ item.category }} &bull; {{ item.price | inr }}</div>
+            </div>
+            <form method="POST" action="{{ url_for('move_wishlist_to_cart', item_id=item.item_id) }}">
+              <button type="submit" class="btn btn-gold btn-sm">Move to Cart</button>
+            </form>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:var(--text-muted);font-size:0.92rem;">No pieces saved yet. Explore the showroom to bookmark bridal favorites.</p>
+      {% endif %}
+    </section>
+
+    <section class="card panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;"><i class="fa-solid fa-bag-shopping" style="color:var(--gold-300);margin-right:8px;"></i>Shopping Cart Overview</h2>
+        <a href="{{ url_for('cart') }}" style="font-size:0.86rem;color:var(--gold-300);font-weight:700;">Open Cart &rarr;</a>
+      </div>
+      {% if cart_items %}
+        {% for item in cart_items[:5] %}
+          <div class="mini-row">
+            <div>
+              <strong>{{ item.name }}</strong>
+              <div style="font-size:0.82rem;color:var(--text-muted);">Qty {{ item.quantity }} &bull; {{ item.metal }}</div>
+            </div>
+            <strong style="color:var(--gold-300);">{{ (item.price * item.quantity) | inr }}</strong>
+          </div>
+        {% endfor %}
+        <div style="margin-top:14px;">
+          <a href="{{ url_for('checkout', auto='1' if active_list else None) }}" class="btn btn-gold btn-sm" style="width:100%;">
+            Proceed to Checkout &rarr;
+          </a>
+        </div>
+      {% else %}
+        <p style="color:var(--text-muted);font-size:0.92rem;">Your Shopping Cart is currently empty.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="grid-2" data-reveal>
+    <section class="card panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;"><i class="fa-solid fa-receipt" style="color:var(--gold-300);margin-right:8px;"></i>Order Information</h2>
+      </div>
+      {% if orders %}
+        {% for order in orders %}
+          <div class="mini-row">
+            <div>
+              <strong>{{ order.order_id }}</strong>
+              <div style="font-size:0.82rem;color:var(--text-muted);">
+                {{ order.created_at }} &bull; {{ order['items'] | length }} item(s)
+                {% if order.coupon_applied %}&bull; Coupon: {{ order.coupon_applied }}{% endif %}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <strong style="color:var(--gold-300);display:block;">{{ order.total_amount | inr }}</strong>
+              <a href="{{ url_for('order_success', order_id=order.order_id) }}" style="font-size:0.78rem;color:#6EE7B7;font-weight:700;">View Receipt</a>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:var(--text-muted);font-size:0.92rem;">You haven't placed any orders yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="card panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+        <h2 style="margin:0;"><i class="fa-solid fa-award" style="color:var(--gold-300);margin-right:8px;"></i>Quiz Attempt History</h2>
+        <a href="{{ url_for('quiz') }}" style="font-size:0.86rem;color:var(--gold-300);font-weight:700;">Open Quiz Hub &rarr;</a>
+      </div>
+      {% if quiz_attempts %}
+        {% for att in quiz_attempts[:6] %}
+          <div class="mini-row">
+            <div>
+              <strong>{{ att.attempt_id }}</strong>
+              <div style="font-size:0.82rem;color:var(--text-muted);">
+                {{ att.created_at[:16].replace('T', ' ') }} UTC
+                {% if att.status != 'IN_PROGRESS' %}
+                  &bull; Score: <strong>{{ att.score }}/{{ att.total }}</strong> ({{ att.percentage }}%)
+                {% endif %}
+                {% if att.coupon_code %}&bull; Coupon: <code>{{ att.coupon_code }}</code>{% endif %}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              {% if att.status == 'IN_PROGRESS' %}
+                <span class="tag">In Progress</span>
+                <a href="{{ url_for('quiz_attempt', attempt_id=att.attempt_id) }}" class="btn btn-gold btn-sm">Resume</a>
+              {% elif att.passed %}
+                <span class="tag tag-emerald">Passed</span>
+                <a href="{{ url_for('quiz_result', attempt_id=att.attempt_id) }}" class="btn btn-outline btn-sm">Result</a>
+              {% else %}
+                <span class="tag">Failed</span>
+                <a href="{{ url_for('quiz_result', attempt_id=att.attempt_id) }}" class="btn btn-outline btn-sm">Review</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:var(--text-muted);font-size:0.92rem;">No quiz attempts yet. Take the Traditional Jewelry Quiz to earn 10% off!</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {% if featured %}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:26px 0 16px;" data-reveal>
+      <h2 style="font-size:1.95rem;color:var(--ivory);">Featured Exhibition Heirlooms</h2>
+      <a href="{{ url_for('exhibition') }}" style="font-size:0.88rem;color:var(--gold-champagne);font-weight:700;">View Full Collection &rarr;</a>
+    </div>
+    <div class="grid-3">
+      {% for item in featured %}
+        <article class="card jewelry-card" data-reveal>
+          <div class="jewelry-media">
+            <div class="card-badges">
+              {% if item.discount_percent %}<span class="offer-pill">-{{ item.discount_percent }}% Demo Offer</span>{% else %}<span class="offer-pill">10% Off w/ Quiz</span>{% endif %}
+            </div>
+            <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" style="display:block;height:100%;">
+              {{ render_jewelry_svg(item.svg_type, uid='udash-' ~ loop.index, image=item.image|default('')) }}
+            </a>
+          </div>
+          <div class="jewelry-body">
+            <span class="tag">{{ item.category }}</span>
+            <h3 class="jewelry-title"><a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a></h3>
+            <div class="jewelry-meta">{{ item.occasion }}</div>
+            <div class="jewelry-price-row">
+              <div>
+                <span class="jewelry-price">{{ item.price | inr }}</span>
+                {% if item.mrp %}<span class="price-mrp">{{ item.mrp | inr }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="jewelry-actions">
+              <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" class="btn btn-outline btn-sm">Details</a>
+              <form method="POST" action="{{ url_for('add_to_cart', item_id=item.item_id) }}" style="flex:1;">
+                <button type="submit" class="btn btn-gold btn-sm" style="width:100%;"><i class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const copyBtn = document.getElementById('copyCouponBtn');
+    const couponText = document.getElementById('couponText');
+    if (!copyBtn || !couponText) return;
+
+    copyBtn.addEventListener('click', function () {
+      const code = couponText.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          copyBtn.textContent = 'Copied!';
+          setTimeout(function () { copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Code'; }, 1800);
+        });
+      } else {
+        copyBtn.textContent = code;
+      }
+    });
+  })();
+</script>
+{% endblock %}

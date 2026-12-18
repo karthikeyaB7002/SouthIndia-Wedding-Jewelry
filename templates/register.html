@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Register | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-stage {
+    max-width: 580px;
+    margin: 16px auto;
+    padding: 36px;
+    border-color: var(--border-gold-strong);
+  }
+  .auth-stage h1 {
+    font-size: 2.35rem;
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 10px 0 6px;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card auth-stage" data-reveal>
+  <span class="tag"><i class="fa-solid fa-gem"></i> New Patron Registration</span>
+  <h1>Join Sri Anandha Jewelers</h1>
+  <p style="color:var(--text-muted);margin-bottom:22px;font-size:0.92rem;">
+    Create your account to curate your bridal trousseau wishlist, unlock 10% Quiz coupons, and track insured orders.
+  </p>
+
+  <form method="POST">
+    <div class="form-group">
+      <label for="full_name">Full Name</label>
+      <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g., Meenakshi Sundaram" required />
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="meenakshi@example.com" required />
+      </div>
+      <div class="form-group">
+        <label for="phone">Mobile Number</label>
+        <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 98765 43210" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="address">City / Delivery Address (Optional)</label>
+      <input type="text" id="address" name="address" class="form-control" placeholder="T. Nagar, Chennai, Tamil Nadu" />
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        <label for="password">Password (min 6 chars)</label>
+        <div class="input-wrap">
+          <input type="password" id="password" name="password" class="form-control" style="padding-right:42px;" minlength="6" required />
+          <button type="button" class="pw-toggle-btn" data-target="password" aria-label="Toggle password visibility">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <div class="input-wrap">
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" style="padding-right:42px;" minlength="6" required />
+          <button type="button" class="pw-toggle-btn" data-target="confirm_password" aria-label="Toggle password visibility">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-gold" style="width:100%;margin-top:6px;">
+      Create Account <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </form>
+
+  <p style="text-align:center;margin-top:18px;font-size:0.9rem;color:var(--text-muted);">
+    Already have an account?
+    <a href="{{ url_for('login') }}" style="color:var(--gold-300);font-weight:700;">Log In</a>
+  </p>
+
+  <div style="border-top:1px solid var(--border-gold);margin-top:18px;padding-top:16px;text-align:center;">
+    <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">
+      Or browse our virtual exhibition &amp; play the Jewelry Quiz without registering:
+    </p>
+    <form method="POST" action="{{ url_for('continue_as_guest') }}">
+      <button type="submit" class="btn btn-outline" style="width:100%;">
+        <i class="fa-regular fa-compass"></i> Continue as Guest
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

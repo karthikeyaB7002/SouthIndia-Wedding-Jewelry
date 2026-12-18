@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% from "_artwork.html" import render_jewelry_svg %}
+
+{% block title %}{{ item.name }} | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .breadcrumb-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+  }
+  .breadcrumb-nav a { color: var(--gold-champagne); font-weight: 600; }
+  .breadcrumb-nav a:hover { color: var(--ivory); }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.12fr;
+    gap: 32px;
+    align-items: start;
+    margin-bottom: 48px;
+  }
+  .gallery-wrap { display: grid; gap: 14px; }
+  .detail-frame {
+    background: #080808;
+    border-radius: 20px;
+    padding: 14px;
+    border: 1.5px solid var(--border-gold-strong);
+    box-shadow: var(--shadow-card);
+    height: 430px;
+    overflow: hidden;
+  }
+  .detail-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    transition: transform 0.55s var(--ease);
+  }
+  .detail-frame:hover img { transform: scale(1.06); }
+  .thumb-strip {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .thumb-btn {
+    width: 78px;
+    height: 78px;
+    padding: 3px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-gold);
+    background: var(--bg-secondary);
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.22s, transform 0.22s;
+  }
+  .thumb-btn.active, .thumb-btn:hover {
+    border-color: var(--gold-champagne);
+    transform: translateY(-2px);
+  }
+  .thumb-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+
+  .detail-panel { padding: 30px; }
+  .detail-panel h1 {
+    font-size: clamp(2rem, 3.2vw, 2.65rem);
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 12px 0 6px;
+    line-height: 1.12;
+  }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .spec-box {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-gold);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .spec-box small {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .spec-box strong { font-size: 0.94rem; color: var(--ivory); }
+  .story-box {
+    background: rgba(214, 181, 109, 0.07);
+    border-left: 4px solid var(--gold-rich);
+    padding: 15px 18px;
+    border-radius: 0 12px 12px 0;
+    margin-bottom: 24px;
+    font-size: 0.93rem;
+    color: var(--ivory);
+  }
+  .qty-select {
+    width: 88px;
+    text-align: center;
+    font-weight: 700;
+  }
+  @media (max-width: 860px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .detail-frame { height: 320px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb-nav" aria-label="Breadcrumb" data-reveal>
+  <a href="{{ url_for('home') }}">Home</a>
+  <span>/</span>
+  <a href="{{ url_for('exhibition') }}">Jewelry Collection</a>
+  <span>/</span>
+  <a href="{{ url_for('exhibition', category=item.category) }}">{{ item.category }}</a>
+  <span>/</span>
+  <span style="color:var(--ivory);">{{ item.name }}</span>
+</nav>
+
+<div class="detail-grid" data-reveal>
+  <div class="gallery-wrap">
+    <div class="detail-frame">
+      <img
+        id="mainDetailImage"
+        src="{{ url_for('static', filename='images/products/' + (item.image or 'kasu_mala.jpg')) }}"
+        alt="{{ item.name }}"
+      />
+    </div>
+    {% set gallery_list = item.gallery if item.gallery else [item.image or 'kasu_mala.jpg'] %}
+    <div class="thumb-strip">
+      {% for g_img in gallery_list %}
+        <button
+          type="button"
+          class="thumb-btn {% if loop.first %}active{% endif %}"
+          data-src="{{ url_for('static', filename='images/products/' + g_img) }}"
+          aria-label="Preview view {{ loop.index }}"
+        >
+          <img src="{{ url_for('static', filename='images/products/' + g_img) }}" alt="{{ item.name }} preview {{ loop.index }}" />
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card detail-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="tag">{{ item.category }}</span>
+      <span class="tag tag-emerald"><i class="fa-solid fa-gem"></i> Demo Exhibition Model &bull; {{ item.item_id }}</span>
+    </div>
+
+    <h1>{{ item.name }}</h1>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 14px;">
+      <span style="font-size:1.95rem;font-weight:800;color:var(--gold-champagne);">{{ item.price | inr }}</span>
+      {% if item.mrp %}<span class="price-mrp" style="font-size:1.05rem;">{{ item.mrp | inr }}</span>{% endif %}
+      {% if item.discount_percent %}<span class="offer-pill">{{ item.discount_percent }}% Demo Savings</span>{% endif %}
+      <span class="offer-pill">+10% Quiz Coupon Eligible</span>
+    </div>
+    <p style="color:var(--text-muted);">{{ item.craftsmanship }}</p>
+
+    <div class="spec-grid">
+      <div class="spec-box"><small>Exhibition Finish (Demo)</small><strong>{{ item.metal }}</strong></div>
+      <div class="spec-box"><small>Reference Design Weight</small><strong>{{ item.weight_grams }} g (Illustrative)</strong></div>
+      <div class="spec-box"><small>Ceremonial Occasion</small><strong>{{ item.occasion }}</strong></div>
+      <div class="spec-box"><small>Availability</small><strong>{% if item.in_stock %}Available in Demo Bag{% else %}Showroom Inquiry{% endif %}</strong></div>
+    </div>
+
+    <div class="story-box">
+      <strong style="display:block;color:var(--gold-champagne);margin-bottom:4px;"><i class="fa-solid fa-landmark" style="margin-right:6px;"></i>Heritage Story</strong>
+      {{ item.heritage_story }}
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+      <form method="POST" action="{{ url_for('add_to_cart', item_id=item.item_id) }}" style="flex:1;min-width:230px;display:flex;gap:10px;">
+        <select name="quantity" class="form-control qty-select" aria-label="Quantity">
+          <option value="1">Qty: 1</option>
+          <option value="2">Qty: 2</option>
+          <option value="3">Qty: 3</option>
+        </select>
+        <button type="submit" class="btn btn-gold" style="flex:1;">
+          <i class="fa-solid fa-bag-shopping"></i> Add to Shopping Cart
+        </button>
+      </form>
+      <form method="POST" action="{{ url_for('add_to_wishlist', item_id=item.item_id) }}">
+        <button type="submit" class="btn btn-outline">
+          <i class="{% if in_wishlist %}fa-solid{% else %}fa-regular{% endif %} fa-heart" style="color:#F87171;"></i>
+          {% if in_wishlist %}Saved in Wishlist{% else %}Save to Wishlist{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if related %}
+  <h2 style="font-size:2rem;color:var(--ivory);margin-bottom:18px;" data-reveal>More from {{ item.category }}</h2>
+  <div class="grid-3">
+    {% for piece in related %}
+      <article class="card jewelry-card" data-reveal>
+        <div class="jewelry-media">
+          <div class="card-badges">
+            {% if piece.discount_percent %}<span class="offer-pill">-{{ piece.discount_percent }}% Demo Offer</span>{% else %}<span class="offer-pill">10% Off w/ Quiz</span>{% endif %}
+          </div>
+          <a href="{{ url_for('jewelry_detail', item_id=piece.item_id) }}" style="display:block;height:100%;">
+            {{ render_jewelry_svg(piece.svg_type, uid='rel-' ~ loop.index, image=piece.image|default('')) }}
+          </a>
+        </div>
+        <div class="jewelry-body">
+          <h3 class="jewelry-title"><a href="{{ url_for('jewelry_detail', item_id=piece.item_id) }}">{{ piece.name }}</a></h3>
+          <div class="jewelry-meta">{{ piece.occasion }}</div>
+          <div class="jewelry-price-row">
+            <div>
+              <span class="jewelry-price">{{ piece.price | inr }}</span>
+              {% if piece.mrp %}<span class="price-mrp">{{ piece.mrp | inr }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="jewelry-actions">
+            <a href="{{ url_for('jewelry_detail', item_id=piece.item_id) }}" class="btn btn-outline btn-sm">Inspect</a>
+            <form method="POST" action="{{ url_for('add_to_cart', item_id=piece.item_id) }}" style="flex:1;">
+              <button type="submit" class="btn btn-gold btn-sm" style="width:100%;">Add to Cart</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const mainImg = document.getElementById('mainDetailImage');
+    document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        if (mainImg) mainImg.src = btn.dataset.src;
+      });
+    });
+  })();
+</script>
+{% endblock %}

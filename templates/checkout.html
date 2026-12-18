@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .checkout-grid { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 24px; align-items: start; }
+  .panel { padding: 28px; border-color: var(--border-gold-strong); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .coupon-card {
+    background: var(--emerald-bg);
+    border: 1px solid rgba(110, 231, 183, 0.35);
+    border-radius: 12px;
+    padding: 15px 16px;
+    margin-bottom: 18px;
+  }
+  .order-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    font-size: 0.92rem;
+  }
+  @media (max-width: 860px) { .checkout-grid, .two-col { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:24px;" data-reveal>
+  <span class="tag"><i class="fa-solid fa-shield-halved"></i> Insured Bridal Dispatch</span>
+  <h1 style="font-size:2.5rem;background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:6px;">Complete Your Bridal Order</h1>
+</div>
+
+<form method="POST" class="checkout-grid" data-reveal>
+  <div class="card panel">
+    <h2 style="font-size:1.8rem;color:var(--gold-100);margin-bottom:16px;">Delivery &amp; Ceremony Details</h2>
+
+    <div class="two-col">
+      <div class="form-group">
+        <label for="shipping_name">Recipient Full Name</label>
+        <input id="shipping_name" type="text" name="shipping_name" class="form-control" value="{{ user.full_name }}" required />
+      </div>
+      <div class="form-group">
+        <label for="shipping_phone">Contact Phone</label>
+        <input id="shipping_phone" type="tel" name="shipping_phone" class="form-control" value="{{ user.phone }}" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="shipping_address">Street Address / Landmark</label>
+      <input id="shipping_address" type="text" name="shipping_address" class="form-control" value="{{ user.address or '' }}" placeholder="No. 42, Cathedral Road, Gopalapuram" required />
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        <label for="delivery_city">City &amp; State</label>
+        <input id="delivery_city" type="text" name="delivery_city" class="form-control" placeholder="Chennai, Tamil Nadu" required />
+      </div>
+      <div class="form-group">
+        <label for="wedding_date">Muhurtham / Wedding Date (Optional)</label>
+        <input id="wedding_date" type="date" name="wedding_date" class="form-control" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="payment_method">Reservation Preference (Demo Checkout &mdash; No Live Payment Charged)</label>
+      <select id="payment_method" name="payment_method" class="form-control">
+        <option value="Demo Showroom Reservation">Demo Showroom Reservation (No Live Charge)</option>
+        <option value="In-Store Appointment Settlement">In-Store Appointment Settlement (Simulated)</option>
+        <option value="Bridal Escrow Inquiry">Bridal Escrow Inquiry (Simulated)</option>
+      </select>
+    </div>
+
+    {% if has_active_coupon %}
+      {% set preferred_coupon = applied_coupon or active_coupons[0].coupon_code %}
+      <div class="coupon-card">
+        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0;">
+          <input
+            type="checkbox"
+            id="applyQuizCoupon"
+            name="apply_quiz_coupon"
+            value="yes"
+            {% if applied_coupon %}checked{% endif %}
+            style="margin-top:4px;transform:scale(1.15);"
+          />
+          <div style="flex:1;">
+            <strong style="color:#6EE7B7;">Apply 10% Jewelry Quiz Coupon ({{ preferred_coupon }})</strong>
+            <div style="font-size:0.84rem;color:#D1FAE5;">
+              Save {{ (subtotal * 0.10) | inr }} immediately on this order.
+            </div>
+            {% if active_coupons | length > 1 %}
+              <select name="selected_coupon_code" class="form-control" style="margin-top:8px;">
+                {% for c in active_coupons %}
+                  <option value="{{ c.coupon_code }}" {% if c.coupon_code == preferred_coupon %}selected{% endif %}>
+                    {{ c.coupon_code }} (10% OFF &bull; Expires {{ c.expires_at[:10] }})
+                  </option>
+                {% endfor %}
+              </select>
+            {% else %}
+              <input type="hidden" name="selected_coupon_code" value="{{ preferred_coupon }}" />
+            {% endif %}
+          </div>
+        </label>
+      </div>
+    {% else %}
+      <div class="form-group">
+        <label for="coupon_code">Coupon Code (Optional)</label>
+        <input id="coupon_code" type="text" name="coupon_code" class="form-control" placeholder="Earned from Heritage Quiz" />
+      </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-gold" style="width:100%;font-size:1rem;">
+      Place Insured Order <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </div>
+
+  <aside class="card panel">
+    <h2 style="font-size:1.8rem;color:var(--gold-100);margin-bottom:14px;">Order Review</h2>
+    {% for item in items %}
+      <div class="order-row">
+        <div>
+          <strong>{{ item.name }}</strong>
+          <div style="font-size:0.8rem;color:var(--text-muted);">Qty {{ item.quantity }} &bull; {{ item.weight_grams }}g</div>
+        </div>
+        <strong style="color:var(--gold-100);">{{ (item.price * item.quantity) | inr }}</strong>
+      </div>
+    {% endfor %}
+
+    <div class="order-row" style="margin-top:8px;"><span>Subtotal</span><strong>{{ subtotal | inr }}</strong></div>
+    <div class="order-row" id="discountRow" style="{% if not applied_coupon %}display:none;{% endif %}color:#6EE7B7;">
+      <span>Quiz Coupon Discount (10%)</span>
+      <strong id="discountVal">-{{ (subtotal * 0.10) | inr }}</strong>
+    </div>
+    <div class="order-row"><span>Insured Armored Shipping</span><strong style="color:#6EE7B7;">Free</strong></div>
+    <div class="order-row" style="border-bottom:none;font-size:1.3rem;color:var(--gold-300);padding-top:14px;">
+      <strong>Total Payable</strong>
+      <strong id="finalTotalVal">{{ final_total | inr }}</strong>
+    </div>
+  </aside>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const checkbox = document.getElementById('applyQuizCoupon');
+    if (!checkbox) return;
+    const subtotal = {{ subtotal | round(2) }};
+    const discountRow = document.getElementById('discountRow');
+    const finalTotalEl = document.getElementById('finalTotalVal');
+
+    function formatInr(amount) {
+      const n = Math.round(amount).toString();
+      if (n.length <= 3) return '₹' + n;
+      const last3 = n.slice(-3);
+      let rest = n.slice(0, -3);
+      const parts = [];
+      while (rest.length > 2) {
+        parts.unshift(rest.slice(-2));
+        rest = rest.slice(0, -2);
+      }
+      if (rest) parts.unshift(rest);
+      return '₹' + parts.join(',') + ',' + last3;
+    }
+
+    function syncTotal() {
+      if (checkbox.checked) {
+        const disc = subtotal * 0.10;
+        discountRow.style.display = 'flex';
+        finalTotalEl.textContent = formatInr(subtotal - disc);
+      } else {
+        discountRow.style.display = 'none';
+        finalTotalEl.textContent = formatInr(subtotal);
+      }
+    }
+
+    checkbox.addEventListener('change', syncTotal);
+    syncTotal();
+  })();
+</script>
+{% endblock %}

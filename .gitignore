@@ -1,0 +1,39 @@
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+*$py.class
+.pytest_cache/
+
+# Environment variables & sensitive credentials
+.env
+.env.*
+*.pem
+*.key
+.aws/
+credentials.json
+*secret*.json
+
+# Local runtime demo store & temporary databases
+local_store.json
+*.tmp
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE & OS temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

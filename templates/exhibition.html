@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% from "_artwork.html" import render_jewelry_svg %}
+
+{% block title %}Jewelry Collection | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .exhibition-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .exhibition-header h1 {
+    font-size: clamp(2.15rem, 3.8vw, 3rem);
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-top: 6px;
+  }
+  .filter-bar {
+    background: linear-gradient(155deg, var(--bg-secondary), #0A0908);
+    border: 1px solid var(--border-gold);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 30px;
+    display: grid;
+    gap: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .cat-pill {
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--border-gold);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ivory);
+    transition: all 0.22s var(--ease);
+  }
+  .cat-pill:hover, .cat-pill.active {
+    background: var(--gold-grad);
+    color: var(--bg-primary);
+    border-color: var(--gold-100);
+    transform: translateY(-1px);
+  }
+  .search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .search-controls .form-control { max-width: 240px; }
+  .price-input { max-width: 140px !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exhibition-header" data-reveal>
+  <div>
+    <span class="tag"><i class="fa-solid fa-gem"></i> Virtual Showroom &bull; Demo Catalog</span>
+    <h1>South Indian Jewelry Collection</h1>
+    <p style="color:var(--text-muted);">Showing {{ items | length }} showcase pieces &bull; Quick-view, wishlist, or add directly to bag.</p>
+  </div>
+  <a href="{{ url_for('quiz') }}" class="btn btn-gold btn-sm">
+    <i class="fa-solid fa-award"></i> Earn 10% Quiz Coupon
+  </a>
+</div>
+
+<form method="GET" action="{{ url_for('exhibition') }}" class="filter-bar" data-reveal>
+  <div class="filter-row">
+    {% for cat in categories %}
+      <a
+        href="{{ url_for('exhibition', category=cat, q=search_query, sort=sort_by, min_price=min_price, max_price=max_price) }}"
+        class="cat-pill {% if selected_category == cat %}active{% endif %}"
+      >{{ cat }}</a>
+    {% endfor %}
+  </div>
+  <div class="search-controls">
+    <input type="hidden" name="category" value="{{ selected_category }}" />
+    <input
+      type="text"
+      name="q"
+      value="{{ search_query }}"
+      class="form-control"
+      placeholder="Search Kasu Mala, Bangles, Ring..."
+    />
+    <input
+      type="number"
+      name="min_price"
+      value="{{ min_price }}"
+      class="form-control price-input"
+      placeholder="Min INR"
+      min="0"
+      step="5000"
+    />
+    <input
+      type="number"
+      name="max_price"
+      value="{{ max_price }}"
+      class="form-control price-input"
+      placeholder="Max INR"
+      min="0"
+      step="5000"
+    />
+    <select name="sort" class="form-control" style="max-width:215px;" onchange="this.form.submit()">
+      <option value="featured" {% if sort_by == 'featured' %}selected{% endif %}>Sort: Featured First</option>
+      <option value="new_arrivals" {% if sort_by == 'new_arrivals' %}selected{% endif %}>Sort: New Arrivals</option>
+      <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+      <option value="weight_desc" {% if sort_by == 'weight_desc' %}selected{% endif %}>Weight: Heaviest First</option>
+    </select>
+    <button type="submit" class="btn btn-gold btn-sm"><i class="fa-solid fa-magnifying-glass"></i> Apply</button>
+    {% if search_query or selected_category != 'All' or min_price or max_price %}
+      <a href="{{ url_for('exhibition') }}" class="btn btn-outline btn-sm">Reset</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if items %}
+  <div class="grid-3">
+    {% for item in items %}
+      <article class="card jewelry-card" data-reveal>
+        <div class="jewelry-media">
+          <div class="card-badges">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              {% if item.discount_percent %}
+                <span class="offer-pill">-{{ item.discount_percent }}% Demo Offer</span>
+              {% else %}
+                <span class="offer-pill">10% Off w/ Quiz</span>
+              {% endif %}
+              {% if item.is_new %}
+                <span class="badge-new">New</span>
+              {% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('add_to_wishlist', item_id=item.item_id) }}" style="margin:0;">
+              <button
+                type="submit"
+                class="heart-btn {% if item.item_id in wishlist_ids %}saved{% endif %}"
+                title="{% if item.item_id in wishlist_ids %}Saved in Wishlist{% else %}Save to Wishlist{% endif %}"
+                aria-label="Save to Wishlist"
+              >
+                <i class="{% if item.item_id in wishlist_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+              </button>
+            </form>
+          </div>
+          <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" style="display:block;height:100%;">
+            {{ render_jewelry_svg(item.svg_type, uid='exh-' ~ loop.index, image=item.image|default('')) }}
+          </a>
+          <button
+            type="button"
+            class="quick-view-trigger"
+            data-name="{{ item.name }}"
+            data-category="{{ item.category }}"
+            data-metal="{{ item.metal }}"
+            data-weight="{{ item.weight_grams }}"
+            data-price="{{ item.price | inr }}"
+            data-story="{{ item.heritage_story }}"
+            data-cart-url="{{ url_for('add_to_cart', item_id=item.item_id) }}"
+            data-wish-url="{{ url_for('add_to_wishlist', item_id=item.item_id) }}"
+            data-detail-url="{{ url_for('jewelry_detail', item_id=item.item_id) }}"
+          ><i class="fa-regular fa-eye"></i> Quick View</button>
+        </div>
+
+        <div class="jewelry-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="tag">{{ item.category }}</span>
+            <span class="badge-demo">{{ item.item_id }} &bull; Demo</span>
+          </div>
+          <h3 class="jewelry-title">
+            <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a>
+          </h3>
+          <div class="jewelry-meta">{{ item.occasion }}</div>
+          <p style="font-size:0.85rem;color:var(--text-muted);">{{ item.craftsmanship }}</p>
+          <div class="jewelry-price-row">
+            <div>
+              <span class="jewelry-price">{{ item.price | inr }}</span>
+              {% if item.mrp %}<span class="price-mrp">{{ item.mrp | inr }}</span>{% endif %}
+            </div>
+            <span style="font-size:0.74rem;color:#6EE7B7;font-weight:700;">
+              {% if item.in_stock %}In Stock{% else %}Made to Order{% endif %}
+            </span>
+          </div>
+          <div class="jewelry-actions">
+            <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" class="btn btn-outline btn-sm">Details</a>
+            <form method="POST" action="{{ url_for('add_to_cart', item_id=item.item_id) }}" style="flex:1;">
+              <button type="submit" class="btn btn-gold btn-sm" style="width:100%;">
+                <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+              </button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="padding:46px;text-align:center;">
+    <h3 style="font-size:1.75rem;color:var(--ivory);margin-bottom:8px;">No Matching Heirlooms Found</h3>
+    <p style="color:var(--text-muted);margin-bottom:18px;">Try clearing your search or price filters to view all exhibition categories.</p>
+    <a href="{{ url_for('exhibition') }}" class="btn btn-gold">View Full Collection</a>
+  </div>
+{% endif %}
+{% endblock %}

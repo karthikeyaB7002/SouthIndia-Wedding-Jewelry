@@ -1,0 +1,35 @@
+{% macro render_jewelry_svg(svg_type='kasu_mala', size='100%', uid='main', image='') %}
+{% set photo_map = {
+  'kasu_mala': 'kasu_mala.jpg',
+  'manga_mala': 'temple_mango_haram.jpg',
+  'guttapusalu': 'guttapusalu.jpg',
+  'attigai_choker': 'choker_attigai.jpg',
+  'mullai_mottu': 'bridal_kundan_choker.jpg',
+  'peacock_choker': 'temple_pendant.jpg',
+  'jhumka_mattal': 'jhumka_mattal.jpg',
+  'kemp_jhumka': 'temple_jhumkas.jpg',
+  'netti_chutti': 'bridal_headpiece.jpg',
+  'rakodi': 'rakodi_crest.jpg',
+  'oddiyanam': 'oddiyanam_belt.jpg',
+  'vanki': 'vanki_armlets.jpg',
+  'temple_necklace': 'temple_mango_haram.jpg',
+  'bridal_kundan': 'bridal_kundan_choker.jpg',
+  'diamond_studs': 'diamond_stud_earrings.jpg',
+  'antique_bangles': 'antique_gold_bangles.jpg',
+  'bridal_kada': 'bridal_kada.jpg',
+  'traditional_ring': 'traditional_gold_ring.jpg',
+  'diamond_ring': 'diamond_ring.jpg',
+  'bridal_suite': 'hero_bridal.jpg',
+  'temple_bridal_set': 'oddiyanam_vanki.jpg',
+  'gold_pendant': 'gold_maang_tikka.jpg',
+  'hero_bridal': 'south_indian_bride_hero.jpg'
+} %}
+{% set filename = image if image else photo_map.get(svg_type, 'kasu_mala.jpg') %}
+<img
+  src="{{ url_for('static', filename='images/products/' + filename) }}"
+  alt="Sri Anandha Jewelers - {{ svg_type | replace('_', ' ') | title }}"
+  loading="lazy"
+  onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/products/hero_bridal.jpg') }}';"
+  style="width:{{ size }};height:100%;object-fit:cover;border-radius:12px;display:block;"
+/>
+{% endmacro %}

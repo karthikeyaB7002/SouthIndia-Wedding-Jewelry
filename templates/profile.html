@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .profile-shell { max-width: 860px; margin: 0 auto; }
+  .profile-header {
+    background: linear-gradient(135deg, #1B1510 0%, #0A0807 100%);
+    border-radius: 20px;
+    padding: 30px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border: 1.5px solid var(--border-gold-strong);
+    box-shadow: var(--shadow-card);
+  }
+  .avatar-seal {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--gold-grad);
+    color: var(--bg-black);
+    display: grid;
+    place-items: center;
+    font-family: 'Cinzel', serif;
+    font-size: 1.9rem;
+    font-weight: 800;
+    border: 2px solid var(--gold-100);
+    box-shadow: 0 0 22px rgba(212, 175, 55, 0.45);
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 24px;
+  }
+  .info-item {
+    background: #0D0A08;
+    border: 1px solid var(--border-gold);
+    border-radius: 13px;
+    padding: 15px 17px;
+  }
+  .info-item small {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .info-item strong { font-size: 0.98rem; color: var(--gold-100); word-break: break-word; }
+  @media (max-width: 640px) { .info-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-shell">
+  <section class="profile-header" data-reveal>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="avatar-seal">{{ user.full_name[0] | upper if user.full_name else 'S' }}</div>
+      <div>
+        <span class="tag">Registered Patron &bull; {{ user.user_id }}</span>
+        <h1 style="font-size:2.2rem;margin-top:6px;background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{{ user.full_name }}</h1>
+        <p style="color:var(--text-muted);font-size:0.9rem;">Member since {{ user.created_at }}</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-gold btn-sm">Dashboard</a>
+      <a href="{{ url_for('my_coupons') }}" class="btn btn-primary btn-sm">My Coupons ({{ coupons | length }})</a>
+    </div>
+  </section>
+
+  <section class="card" data-reveal>
+    <div style="padding:22px 24px 0;">
+      <h2 style="font-size:1.75rem;color:var(--gold-100);"><i class="fa-regular fa-id-card" style="color:var(--gold-300);margin-right:8px;"></i>Account Information</h2>
+    </div>
+    <div class="info-grid">
+      <div class="info-item"><small>Full Name</small><strong>{{ user.full_name }}</strong></div>
+      <div class="info-item"><small>Email Address</small><strong>{{ user.email }}</strong></div>
+      <div class="info-item"><small>Mobile Number</small><strong>{{ user.phone }}</strong></div>
+      <div class="info-item"><small>Delivery Address</small><strong>{{ user.address or 'Not provided yet' }}</strong></div>
+      <div class="info-item"><small>Saved Wishlist Items</small><strong>{{ wishlist_count }} piece(s)</strong></div>
+      <div class="info-item"><small>Shopping Cart &amp; Orders</small><strong>{{ cart_count }} in Cart &bull; {{ orders_count }} Order(s)</strong></div>
+      <div class="info-item"><small>Quiz Attempts</small><strong>{{ attempts_count }} attempt(s)</strong></div>
+      <div class="info-item"><small>Latest Earned Coupon</small><strong>{{ user.coupon_code or 'None yet — Try the Quiz!' }}</strong></div>
+    </div>
+    <div style="padding:0 24px 24px;display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="{{ url_for('wishlist') }}" class="btn btn-outline btn-sm">View Wishlist</a>
+      <a href="{{ url_for('cart') }}" class="btn btn-outline btn-sm">View Shopping Cart</a>
+      <a href="{{ url_for('quiz') }}" class="btn btn-gold btn-sm">Go to Jewelry Quiz</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

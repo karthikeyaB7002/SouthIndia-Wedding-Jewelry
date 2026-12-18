@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-stage {
+    max-width: 500px;
+    margin: 22px auto;
+    padding: 36px;
+    border-color: var(--border-gold-strong);
+  }
+  .auth-stage h1 {
+    font-size: 2.35rem;
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 10px 0 6px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card auth-stage" data-reveal>
+  <span class="tag"><i class="fa-solid fa-crown"></i> Patron Sign In</span>
+  <h1>Welcome Back</h1>
+  <p style="color:var(--text-muted);margin-bottom:22px;font-size:0.92rem;">
+    Log in to access your Dashboard, Profile, Wishlist, Shopping Cart, and 10% Jewelry Quiz Coupons.
+  </p>
+
+  <form method="POST">
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" class="form-control" placeholder="lakshmi@example.com" required />
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <input type="password" id="password" name="password" class="form-control" style="padding-right:42px;" placeholder="Enter your password" required />
+        <button type="button" class="pw-toggle-btn" data-target="password" aria-label="Toggle password visibility">
+          <i class="fa-regular fa-eye"></i>
+        </button>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-gold" style="width:100%;margin-top:6px;">
+      Log In to Exhibition <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </form>
+
+  <p style="text-align:center;margin-top:18px;font-size:0.9rem;color:var(--text-muted);">
+    New to Sri Anandha Jewelers?
+    <a href="{{ url_for('register') }}" style="color:var(--gold-300);font-weight:700;">Create an Account</a>
+  </p>
+
+  <div style="border-top:1px solid var(--border-gold);margin-top:18px;padding-top:16px;text-align:center;">
+    <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">
+      Want to explore the jewelry collection and try the Heritage Quiz first?
+    </p>
+    <form method="POST" action="{{ url_for('continue_as_guest') }}">
+      <button type="submit" class="btn btn-outline" style="width:100%;">
+        <i class="fa-regular fa-compass"></i> Continue as Guest
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_artwork.html" import render_jewelry_svg %}
+
+{% block title %}My Wishlist | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:26px;" data-reveal>
+  <div>
+    <span class="tag"><i class="fa-solid fa-heart"></i> Bridal Trousseau Curation</span>
+    <h1 style="font-size:2.5rem;background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:6px;">Your Saved Wishlist</h1>
+    <p style="color:var(--text-muted);">Save heirloom pieces while exploring the showroom and move them into your shopping cart whenever ready.</p>
+  </div>
+  <a href="{{ url_for('exhibition') }}" class="btn btn-outline btn-sm">Continue Browsing &rarr;</a>
+</div>
+
+{% if items %}
+  <div class="grid-3">
+    {% for item in items %}
+      <article class="card jewelry-card" data-reveal>
+        <div class="jewelry-media">
+          <div class="card-badges"><span class="offer-pill">Saved Heirloom</span></div>
+          <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" style="display:block;height:100%;">
+            {{ render_jewelry_svg(item.svg_type, uid='wish-' ~ loop.index, image=item.image|default('')) }}
+          </a>
+        </div>
+        <div class="jewelry-body">
+          <span class="tag">{{ item.category }}</span>
+          <h3 class="jewelry-title"><a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a></h3>
+          <div class="jewelry-meta">{{ item.metal }} &bull; {{ item.weight_grams }}g</div>
+          <div class="jewelry-price-row"><div class="jewelry-price">{{ item.price | inr }}</div></div>
+          <div class="jewelry-actions">
+            <form method="POST" action="{{ url_for('move_wishlist_to_cart', item_id=item.item_id) }}" style="flex:1;">
+              <button type="submit" class="btn btn-gold btn-sm" style="width:100%;">
+                <i class="fa-solid fa-bag-shopping"></i> Move to Cart
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('remove_from_wishlist', item_id=item.item_id) }}">
+              <button type="submit" class="btn btn-outline btn-sm">Remove</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="padding:52px 24px;text-align:center;" data-reveal>
+    <i class="fa-regular fa-heart" style="font-size:2.4rem;color:var(--gold-300);margin-bottom:12px;"></i>
+    <h2 style="font-size:1.9rem;color:var(--gold-100);margin-bottom:8px;">Your Wishlist is Empty</h2>
+    <p style="color:var(--text-muted);margin-bottom:20px;">Browse our South Indian bridal collection and tap the heart icon to save favorites.</p>
+    <a href="{{ url_for('exhibition') }}" class="btn btn-gold">Explore Jewelry Collection</a>
+  </div>
+{% endif %}
+{% endblock %}

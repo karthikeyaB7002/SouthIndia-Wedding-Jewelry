@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .result-shell { max-width: 880px; margin: 0 auto; }
+  .result-banner {
+    border-radius: 22px;
+    padding: 36px;
+    margin-bottom: 26px;
+    box-shadow: var(--shadow-card);
+  }
+  .result-banner.passed {
+    background: linear-gradient(135deg, #133B2C 0%, #091C14 100%);
+    color: #FFFFFF;
+    border: 1.5px solid var(--border-gold-strong);
+  }
+  .result-banner.failed {
+    background: linear-gradient(135deg, #1B1510 0%, #0B0908 100%);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-gold-strong);
+  }
+  .score-ring {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    margin: 8px 0;
+  }
+  .coupon-box {
+    background: var(--champagne-grad);
+    color: #140F0B;
+    border: 2px dashed var(--gold-500);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+  }
+  .coupon-code {
+    font-family: monospace;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--bg-black);
+  }
+  .review-card {
+    padding: 20px 22px;
+    border-radius: 15px;
+    margin-bottom: 13px;
+    border: 1px solid var(--border-gold);
+    background: linear-gradient(155deg, #17130F, #0E0B09);
+  }
+  .review-card.ok { border-left: 5px solid #34D399; }
+  .review-card.bad { border-left: 5px solid #F87171; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-shell">
+  <div style="margin-bottom:16px;">
+    <a href="{{ url_for('quiz') }}" style="color:var(--gold-300);font-weight:700;font-size:0.9rem;">
+      <i class="fa-solid fa-arrow-left"></i> Back to Quiz Hub
+    </a>
+  </div>
+
+  {% if attempt.passed %}
+    <section class="result-banner passed" data-reveal>
+      <span class="tag"><i class="fa-solid fa-award"></i> Congratulations &bull; 80%+ Achieved</span>
+      <h1 style="font-size:2.55rem;margin-top:8px;color:var(--gold-100);">You Passed the Heritage Jewelry Quiz!</h1>
+      <div class="score-ring" style="color:var(--gold-300);">
+        <span>{{ attempt.score }} / {{ attempt.total }}</span>
+        <span style="font-size:1.35rem;opacity:0.9;">({{ attempt.percentage }}%)</span>
+      </div>
+
+      {% if is_guest_actor %}
+        <p style="color:#DCF6EB;max-width:620px;">
+          Wonderful score! Your provisional <strong>10% OFF</strong> quiz coupon has been generated below. Register or log in now to save this coupon permanently to your account for checkout.
+        </p>
+        <div class="coupon-box">
+          <div>
+            <small style="text-transform:uppercase;letter-spacing:0.06em;color:#523D1B;display:block;">Guest Quiz Reward (10% OFF)</small>
+            {% if coupon or attempt.coupon_code %}
+              <div class="coupon-code">{{ (coupon.coupon_code if coupon else attempt.coupon_code) }}</div>
+              <small style="color:#3E2A10;">Register or log in to save and redeem this coupon</small>
+            {% else %}
+              <strong style="font-size:1.1rem;color:#0B0908;">Create an Account to Unlock &amp; Save 10% Coupons</strong>
+            {% endif %}
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register Free</a>
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Log In</a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-gold btn-sm">Guest Dashboard</a>
+          </div>
+        </div>
+      {% else %}
+        <p style="color:#DCF6EB;max-width:620px;">
+          Your mastery of South Indian bridal goldsmithing has unlocked an exclusive <strong>10% OFF</strong> coupon saved to your Sri Anandha Jewelers account.
+        </p>
+
+        {% if coupon %}
+          <div class="coupon-box">
+            <div>
+              <small style="text-transform:uppercase;letter-spacing:0.06em;color:#523D1B;display:block;">Your 10% Bridal Discount Coupon</small>
+              <div class="coupon-code" id="resultCouponCode">{{ coupon.coupon_code }}</div>
+              <div style="font-size:0.84rem;color:#3E2E19;margin-top:4px;">
+                Status: <strong>{{ coupon.status }}</strong> &bull; Valid until <strong>{{ coupon.expires_at[:10] }}</strong>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="copyResultCouponBtn"><i class="fa-regular fa-copy"></i> Copy Code</button>
+              <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">User Dashboard</a>
+              <a href="{{ url_for('cart') }}" class="btn btn-emerald btn-sm">Go to Cart &rarr;</a>
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+    </section>
+  {% else %}
+    <section class="result-banner failed" data-reveal>
+      <span class="tag">Score Below {{ pass_score }}/{{ attempt.total }} (80%)</span>
+      <h1 style="font-size:2.4rem;background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:8px;">Almost There &mdash; Review &amp; Try Again!</h1>
+      <div class="score-ring" style="color:var(--gold-300);">
+        <span>{{ attempt.score }} / {{ attempt.total }}</span>
+        <span style="font-size:1.25rem;color:var(--text-muted);">({{ attempt.percentage }}%)</span>
+      </div>
+      <p style="color:var(--text-muted);max-width:640px;margin-bottom:18px;">
+        Score at least <strong>{{ pass_score }} out of {{ attempt.total }}</strong> to unlock your 10% bridal discount coupon.
+        Review the correct answers and heritage notes below, then try a fresh set of 10 random questions!
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <form method="POST" action="{{ url_for('quiz_start') }}">
+          <button type="submit" class="btn btn-gold">Retry Quiz (New 10 Questions) &rarr;</button>
+        </form>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+      </div>
+    </section>
+  {% endif %}
+
+  <section data-reveal>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <h2 style="font-size:1.95rem;color:var(--gold-100);">Detailed Answer Review</h2>
+      {% if attempt.passed %}
+        <form method="POST" action="{{ url_for('quiz_start') }}">
+          <button type="submit" class="btn btn-outline btn-sm">Play Another Round</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% for item in breakdown %}
+      <article class="review-card {% if item.is_correct %}ok{% else %}bad{% endif %}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <span class="tag">{{ item.category }}</span>
+          <strong style="font-size:0.85rem;color:{% if item.is_correct %}#6EE7B7{% else %}#FCA5A5{% endif %};">
+            {% if item.is_correct %}<i class="fa-solid fa-check"></i> 1 / 1 Mark{% else %}<i class="fa-solid fa-xmark"></i> 0 / 1 Mark{% endif %}
+          </strong>
+        </div>
+        <h3 style="font-size:1.28rem;color:var(--gold-100);margin-bottom:8px;">{{ loop.index }}. {{ item.question }}</h3>
+        <div style="font-size:0.9rem;margin-bottom:4px;"><strong>Your Answer:</strong> {{ item.user_answer }}</div>
+        {% if not item.is_correct %}
+          <div style="font-size:0.9rem;color:#6EE7B7;margin-bottom:4px;">
+            <strong>Correct Answer:</strong> {{ item.correct_answer }}
+          </div>
+        {% endif %}
+        <div style="font-size:0.86rem;color:var(--text-muted);">{{ item.explanation }}</div>
+      </article>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const btn = document.getElementById('copyResultCouponBtn');
+    const codeEl = document.getElementById('resultCouponCode');
+    if (!btn || !codeEl) return;
+    btn.addEventListener('click', function () {
+      const code = codeEl.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Code'; }, 1800);
+        });
+      }
+    });
+  })();
+</script>
+{% endblock %}

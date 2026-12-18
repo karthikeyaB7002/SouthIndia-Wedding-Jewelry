@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Sri Anandha Jewelers | Royal South Indian Wedding Jewelry{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/luxury.css') }}?v=20261218c" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="top-ribbon">
+    <span><i class="fa-solid fa-crown"></i> Sri Anandha Jewelers &bull; South Indian Bridal Jewelry Exhibition &bull; Curated Demo Showcase</span>
+    <a href="{{ url_for('quiz') }}">Take the Heritage Quiz for 10% Off <i class="fa-solid fa-arrow-right"></i></a>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a href="{{ url_for('home') if (current_user or is_guest) else url_for('index') }}" class="brand">
+        <div class="brand-seal">SA</div>
+        <div class="brand-text">
+          <strong>Sri Anandha Jewelers</strong>
+          <span>Haute Bridal Atelier</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="primaryNav">
+        {% if current_user %}
+          <li><a href="{{ url_for('home') }}" class="{% if request.endpoint in ['index', 'home'] %}active{% endif %}">Home</a></li>
+          <li><a href="{{ url_for('exhibition') }}" class="{% if request.endpoint in ['exhibition', 'jewelry_detail'] %}active{% endif %}">Jewelry Collection</a></li>
+          <li class="nav-dropdown" id="catDropdown">
+            <button type="button" class="nav-dropdown-btn" aria-expanded="false">
+              Categories <i class="fa-solid fa-chevron-down" style="font-size:0.7rem;"></i>
+            </button>
+            <div class="dropdown-menu">
+              <a href="{{ url_for('exhibition', category='Haram & Mala') }}"><span>Haram &amp; Kasu Mala</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Necklaces & Chokers') }}"><span>Necklaces &amp; Chokers</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Earrings & Jhumkas') }}"><span>Earrings &amp; Jhumkas</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Bangles & Kada') }}"><span>Bangles &amp; Bridal Kada</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Rings') }}"><span>Temple &amp; Diamond Rings</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Bridal Collection') }}"><span>Bridal Collection Sets</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Bridal Headpieces') }}"><span>Bridal Headpieces</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Waist & Arm Ornaments') }}"><span>Oddiyanam &amp; Vanki</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Other Jewelry') }}"><span>Maang Tikka &amp; Pendants</span><i class="fa-solid fa-angle-right"></i></a>
+            </div>
+          </li>
+          <li><a href="{{ url_for('quiz') }}" class="{% if request.endpoint in ['quiz', 'quiz_attempt', 'quiz_result'] %}active{% endif %}">Jewelry Quiz</a></li>
+          <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+          <li><a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Profile</a></li>
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% elif is_guest %}
+          <li><a href="{{ url_for('home') }}" class="{% if request.endpoint in ['index', 'home'] %}active{% endif %}">Home</a></li>
+          <li><a href="{{ url_for('exhibition') }}" class="{% if request.endpoint in ['exhibition', 'jewelry_detail'] %}active{% endif %}">Jewelry Collection</a></li>
+          <li class="nav-dropdown" id="catDropdown">
+            <button type="button" class="nav-dropdown-btn" aria-expanded="false">
+              Categories <i class="fa-solid fa-chevron-down" style="font-size:0.7rem;"></i>
+            </button>
+            <div class="dropdown-menu">
+              <a href="{{ url_for('exhibition', category='Haram & Mala') }}"><span>Haram &amp; Kasu Mala</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Necklaces & Chokers') }}"><span>Necklaces &amp; Chokers</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Earrings & Jhumkas') }}"><span>Earrings &amp; Jhumkas</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Bangles & Kada') }}"><span>Bangles &amp; Bridal Kada</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Rings') }}"><span>Temple &amp; Diamond Rings</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Bridal Collection') }}"><span>Bridal Collection Sets</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Bridal Headpieces') }}"><span>Bridal Headpieces</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Waist & Arm Ornaments') }}"><span>Oddiyanam &amp; Vanki</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Other Jewelry') }}"><span>Maang Tikka &amp; Pendants</span><i class="fa-solid fa-angle-right"></i></a>
+            </div>
+          </li>
+          <li><a href="{{ url_for('quiz') }}" class="{% if request.endpoint in ['quiz', 'quiz_attempt', 'quiz_result'] %}active{% endif %}">Jewelry Quiz</a></li>
+          <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+          <li class="mobile-only-nav"><a href="{{ url_for('login') }}" class="{% if request.endpoint in ['login', 'register'] %}active{% endif %}">Login / Register</a></li>
+        {% else %}
+          <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Welcome</a></li>
+          <li><a href="{{ url_for('exhibition') }}" class="{% if request.endpoint in ['exhibition', 'jewelry_detail'] %}active{% endif %}">Jewelry Collection</a></li>
+          <li class="nav-dropdown" id="catDropdown">
+            <button type="button" class="nav-dropdown-btn" aria-expanded="false">
+              Categories <i class="fa-solid fa-chevron-down" style="font-size:0.7rem;"></i>
+            </button>
+            <div class="dropdown-menu">
+              <a href="{{ url_for('exhibition', category='Haram & Mala') }}"><span>Haram &amp; Kasu Mala</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Necklaces & Chokers') }}"><span>Necklaces &amp; Chokers</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Earrings & Jhumkas') }}"><span>Earrings &amp; Jhumkas</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Bangles & Kada') }}"><span>Bangles &amp; Bridal Kada</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Rings') }}"><span>Temple &amp; Diamond Rings</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Bridal Collection') }}"><span>Bridal Collection Sets</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Bridal Headpieces') }}"><span>Bridal Headpieces</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Waist & Arm Ornaments') }}"><span>Oddiyanam &amp; Vanki</span><i class="fa-solid fa-angle-right"></i></a>
+              <a href="{{ url_for('exhibition', category='Other Jewelry') }}"><span>Maang Tikka &amp; Pendants</span><i class="fa-solid fa-angle-right"></i></a>
+            </div>
+          </li>
+          <li><a href="{{ url_for('quiz') }}" class="{% if request.endpoint in ['quiz', 'quiz_attempt', 'quiz_result'] %}active{% endif %}">Jewelry Quiz</a></li>
+          <li><a href="{{ url_for('login') }}" class="{% if request.endpoint == 'login' %}active{% endif %}">Login</a></li>
+          <li><a href="{{ url_for('register') }}" class="{% if request.endpoint == 'register' %}active{% endif %}">Register</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-actions">
+        {% if current_user %}
+          <a href="{{ url_for('wishlist') }}" class="pill-link" title="Wishlist">
+            <i class="fa-regular fa-heart" style="color:var(--gold-300);"></i>
+            <span class="hide-sm">Wishlist</span>
+            <span class="count-badge">{{ wishlist_count }}</span>
+          </a>
+          <a href="{{ url_for('cart') }}" class="pill-link cart-pill-link" title="Shopping Cart">
+            <i class="fa-solid fa-cart-shopping" style="color:var(--gold-300);" aria-hidden="true"></i>
+            <span class="hide-sm">Shopping Cart</span>
+            <span class="count-badge">{{ cart_count }}</span>
+          </a>
+        {% elif is_guest %}
+          <span class="tag" style="font-size:0.68rem;">Guest Mode</span>
+          <a href="{{ url_for('login') }}" class="btn btn-gold btn-sm hide-sm">Login / Register</a>
+        {% else %}
+          <form method="POST" action="{{ url_for('continue_as_guest') }}" style="display:inline;">
+            <button type="submit" class="btn btn-gold btn-sm">Continue as Guest</button>
+          </form>
+        {% endif %}
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu"><i class="fa-solid fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  {% block full_bleed_hero %}{% endblock %}
+  <main>
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">
+                <span>
+                  {% if category == 'success' %}<i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>
+                  {% elif category == 'warning' %}<i class="fa-solid fa-triangle-exclamation" style="margin-right:6px;"></i>
+                  {% elif category == 'error' %}<i class="fa-solid fa-circle-exclamation" style="margin-right:6px;"></i>
+                  {% else %}<i class="fa-solid fa-gem" style="margin-right:6px;color:var(--gold-300);"></i>
+                  {% endif %}
+                  {{ message }}
+                </span>
+                <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <div class="qv-backdrop" id="quickViewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+    <div class="qv-modal">
+      <div class="qv-art" id="qvArt"></div>
+      <div class="qv-content">
+        <button type="button" class="qv-close" id="qvClose" aria-label="Close Quick View">&times;</button>
+        <span class="tag" id="qvCategory">Bridal Collection</span>
+        <h2 id="qvTitle" style="font-size:1.95rem;color:var(--gold-100);line-height:1.15;"></h2>
+        <div id="qvMeta" style="font-size:0.84rem;color:var(--text-muted);"></div>
+        <div id="qvPrice" style="font-size:1.65rem;font-weight:800;color:var(--gold-300);"></div>
+        <p id="qvStory" style="font-size:0.9rem;color:#DFD2B8;line-height:1.58;"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:12px;">
+          <form method="POST" id="qvCartForm" style="flex:1;">
+            <button type="submit" class="btn btn-gold btn-sm" style="width:100%;">
+              <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+            </button>
+          </form>
+          <form method="POST" id="qvWishForm">
+            <button type="submit" class="btn btn-outline btn-sm">
+              <i class="fa-regular fa-heart"></i> Wishlist
+            </button>
+          </form>
+          <a id="qvDetailLink" href="#" class="btn btn-primary btn-sm">Full Details</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Sri Anandha Jewelers</h4>
+          <p style="font-size:0.88rem;max-width:360px;">
+            Curators of sacred 22K South Indian temple gold, Chettinad kemp heirlooms, and coastal pearl bridal artistry.
+          </p>
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+            <span class="tag">Demo Exhibition Catalog</span>
+            <span class="tag">AWS Cloud Showcase</span>
+          </div>
+        </div>
+        <div>
+          <h4>Collections</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('exhibition', category='Haram & Mala') }}">Haram &amp; Kasu Mala</a></li>
+            <li><a href="{{ url_for('exhibition', category='Necklaces & Chokers') }}">Necklaces &amp; Attigai</a></li>
+            <li><a href="{{ url_for('exhibition', category='Earrings & Jhumkas') }}">Jhumkas &amp; Mattal</a></li>
+            <li><a href="{{ url_for('exhibition', category='Waist & Arm Ornaments') }}">Oddiyanam &amp; Vanki</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Showroom Services</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('quiz') }}">Heritage Jewelry Quiz (10% Off)</a></li>
+            <li><a href="{{ url_for('dashboard') }}">Patron Dashboard</a></li>
+            <li><a href="{{ url_for('wishlist') }}">Bridal Wishlist</a></li>
+            <li><a href="{{ url_for('cart') }}">Shopping Cart</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Cloud Architecture</h4>
+          <ul class="footer-links">
+            <li><span><i class="fa-solid fa-server" style="color:var(--gold-500);margin-right:6px;"></i>Flask + Boto3 on EC2</span></li>
+            <li><span><i class="fa-solid fa-database" style="color:var(--gold-500);margin-right:6px;"></i>Amazon DynamoDB ({{ aws_region }})</span></li>
+            <li><span><i class="fa-solid fa-bell" style="color:var(--gold-500);margin-right:6px;"></i>Amazon SNS Alerts</span></li>
+            <li><span><i class="fa-solid fa-shield-halved" style="color:var(--gold-500);margin-right:6px;"></i>AWS IAM Role Auth</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Sri Anandha Jewelers. Royal South Indian Bridal Atelier.</span>
+        <span>{% if local_demo_mode %}Preview Mode Active{% else %}Amazon DynamoDB Connected{% endif %}</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const siteHeader = document.getElementById('siteHeader');
+      if (siteHeader) {
+        const updateHeaderScroll = function () {
+          if (window.scrollY > 40) siteHeader.classList.add('scrolled');
+          else siteHeader.classList.remove('scrolled');
+        };
+        updateHeaderScroll();
+        window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+      }
+
+      const toggle = document.getElementById('menuToggle');
+      const nav = document.getElementById('primaryNav');
+      if (toggle && nav) {
+        toggle.addEventListener('click', function () { nav.classList.toggle('open'); });
+      }
+
+      const catDropdown = document.getElementById('catDropdown');
+      if (catDropdown) {
+        const dropBtn = catDropdown.querySelector('.nav-dropdown-btn');
+        if (dropBtn) {
+          dropBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            const isOpen = catDropdown.classList.toggle('open');
+            dropBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          });
+        }
+        document.addEventListener('click', function (e) {
+          if (!catDropdown.contains(e.target)) catDropdown.classList.remove('open');
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn');
+        if (!btn || btn.disabled) return;
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'btn-ripple';
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        btn.appendChild(ripple);
+        setTimeout(function () { ripple.remove(); }, 600);
+      });
+
+      const revealEls = document.querySelectorAll('[data-reveal]');
+      if (revealEls.length && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-anim');
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.04 });
+        revealEls.forEach(function (el) { io.observe(el); });
+        setTimeout(function () {
+          revealEls.forEach(function (el) { el.classList.add('revealed'); });
+        }, 700);
+      }
+
+      document.querySelectorAll('.pw-toggle-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const input = document.getElementById(btn.getAttribute('data-target'));
+          if (!input) return;
+          const isPw = input.type === 'password';
+          input.type = isPw ? 'text' : 'password';
+          const icon = btn.querySelector('i');
+          if (icon) icon.className = isPw ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+        });
+      });
+
+      const qvModal = document.getElementById('quickViewModal');
+      const qvClose = document.getElementById('qvClose');
+      if (qvModal) {
+        document.addEventListener('click', function (e) {
+          const trigger = e.target.closest('.quick-view-trigger');
+          if (!trigger) return;
+          e.preventDefault();
+          e.stopPropagation();
+
+          document.getElementById('qvTitle').textContent = trigger.dataset.name || '';
+          document.getElementById('qvCategory').textContent = trigger.dataset.category || '';
+          document.getElementById('qvMeta').textContent =
+            (trigger.dataset.metal || '') + ' • ' + (trigger.dataset.weight || '') + 'g';
+          document.getElementById('qvPrice').textContent = trigger.dataset.price || '';
+          document.getElementById('qvStory').textContent = trigger.dataset.story || '';
+          document.getElementById('qvCartForm').action = trigger.dataset.cartUrl || '#';
+          document.getElementById('qvWishForm').action = trigger.dataset.wishUrl || '#';
+          document.getElementById('qvDetailLink').href = trigger.dataset.detailUrl || '#';
+
+          const card = trigger.closest('.jewelry-card');
+          const artTarget = document.getElementById('qvArt');
+          artTarget.innerHTML = '';
+          if (card) {
+            const mediaEl = card.querySelector('.jewelry-media img, .jewelry-media svg');
+            if (mediaEl) {
+              const clone = mediaEl.cloneNode(true);
+              clone.style.maxHeight = '280px';
+              clone.style.width = '100%';
+              artTarget.appendChild(clone);
+            }
+          }
+          qvModal.classList.add('open');
+        });
+        if (qvClose) qvClose.addEventListener('click', function () { qvModal.classList.remove('open'); });
+        qvModal.addEventListener('click', function (e) { if (e.target === qvModal) qvModal.classList.remove('open'); });
+      }
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% from "_artwork.html" import render_jewelry_svg %}
+
+{% block title %}Welcome | Sri Anandha Jewelers — Royal South Indian Wedding Jewelry{% endblock %}
+
+{% block extra_css %}
+<style>
+  .gateway-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 28px;
+    align-items: stretch;
+    margin-top: 6px;
+  }
+  .gateway-showcase {
+    background: linear-gradient(155deg, #19140F 0%, #0B0907 100%);
+    color: var(--text-main);
+    border-radius: 22px;
+    padding: 36px 32px;
+    border: 1px solid var(--border-gold-strong);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .gateway-showcase h1 {
+    font-size: clamp(2.1rem, 3.6vw, 3rem);
+    line-height: 1.08;
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 12px 0;
+  }
+  .gateway-showcase p { color: var(--text-muted); font-size: 0.96rem; }
+  .gateway-art {
+    border: 1px solid var(--border-gold);
+    border-radius: 16px;
+    overflow: hidden;
+    height: 235px;
+    background: #070605;
+  }
+  .gateway-perks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    font-size: 0.8rem;
+  }
+  .perk-item {
+    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid var(--border-gold);
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+    color: var(--champagne);
+  }
+  .perk-item strong { display: block; color: var(--gold-300); font-size: 0.92rem; margin-bottom: 2px; }
+
+  .auth-panel {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-color: var(--border-gold-strong);
+  }
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #0B0908;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border-gold);
+    margin-bottom: 22px;
+  }
+  .tab-btn {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.24s var(--ease);
+  }
+  .tab-btn.active {
+    background: var(--gold-grad);
+    color: var(--bg-black);
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+  }
+  .auth-pane { display: none; }
+  .auth-pane.active { display: block; animation: pageEnter 0.25s var(--ease); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .guest-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 14px;
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .guest-divider::before, .guest-divider::after {
+    content: ""; flex: 1; height: 1px; background: var(--border-gold);
+  }
+  .guest-box {
+    background: var(--champagne-grad);
+    color: #16110C;
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  @media (max-width: 920px) { .gateway-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .two-col, .gateway-perks { grid-template-columns: 1fr; }
+    .gateway-showcase, .auth-panel { padding: 22px 18px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gateway-grid" data-reveal>
+  <section class="gateway-showcase">
+    <div>
+      <span class="tag"><i class="fa-solid fa-crown"></i> Welcome to Sri Anandha Jewelers</span>
+      <h1>Royal South Indian Bridal Jewelry Atelier</h1>
+      <p>
+        Sign in or register to curate your bridal Wishlist, save 10% Quiz Discount Coupons,
+        and place insured orders &mdash; or enter immediately as a Guest to explore our 22K gold collection and take the Jewelry Quiz.
+      </p>
+    </div>
+
+    <div class="gateway-art">
+      {{ render_jewelry_svg('hero_bridal', uid='welcome') }}
+    </div>
+
+    <div class="gateway-perks">
+      <div class="perk-item"><strong>22+ Demo Pieces</strong><span>Temple, Bridal &amp; Rings</span></div>
+      <div class="perk-item"><strong>32-Question Quiz</strong><span>10 Random Per Try</span></div>
+      <div class="perk-item"><strong>10% Coupon</strong><span>Score 8/10 to Unlock</span></div>
+    </div>
+  </section>
+
+  <section class="card auth-panel">
+    <div>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="loginPane" role="tab" aria-selected="true">
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
+        <button type="button" class="tab-btn" data-tab="registerPane" role="tab" aria-selected="false">
+          <i class="fa-solid fa-user-plus"></i> Register
+        </button>
+      </div>
+
+      <div id="loginPane" class="auth-pane active">
+        <h2 style="font-size:2rem;color:var(--gold-100);margin-bottom:4px;">Patron Login</h2>
+        <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:18px;">
+          Access your Dashboard, Profile, Wishlist, Cart, and earned 10% Coupons.
+        </p>
+        <form method="POST" action="{{ url_for('login') }}">
+          <div class="form-group">
+            <label for="welcome_login_email">Email Address</label>
+            <input id="welcome_login_email" type="email" name="email" class="form-control" placeholder="lakshmi@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="welcome_login_password">Password</label>
+            <div class="input-wrap">
+              <input id="welcome_login_password" type="password" name="password" class="form-control" style="padding-right:42px;" placeholder="Enter your password" required />
+              <button type="button" class="pw-toggle-btn" data-target="welcome_login_password" aria-label="Toggle password visibility">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">
+            Log In to Dashboard <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+
+      <div id="registerPane" class="auth-pane">
+        <h2 style="font-size:2rem;color:var(--gold-100);margin-bottom:4px;">Create Patron Account</h2>
+        <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:14px;">
+          Register to save your Wishlist, Shopping Cart, and 10% Quiz Discount Coupons.
+        </p>
+        <form method="POST" action="{{ url_for('register') }}">
+          <div class="form-group">
+            <label for="welcome_reg_name">Full Name</label>
+            <input id="welcome_reg_name" type="text" name="full_name" class="form-control" placeholder="Meenakshi Sundaram" required />
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label for="welcome_reg_email">Email Address</label>
+              <input id="welcome_reg_email" type="email" name="email" class="form-control" placeholder="meenakshi@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="welcome_reg_phone">Mobile Number</label>
+              <input id="welcome_reg_phone" type="tel" name="phone" class="form-control" placeholder="+91 98765 43210" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="welcome_reg_address">City / Address (Optional)</label>
+            <input id="welcome_reg_address" type="text" name="address" class="form-control" placeholder="T. Nagar, Chennai" />
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label for="welcome_reg_pw">Password (min 6)</label>
+              <div class="input-wrap">
+                <input id="welcome_reg_pw" type="password" name="password" class="form-control" style="padding-right:40px;" minlength="6" required />
+                <button type="button" class="pw-toggle-btn" data-target="welcome_reg_pw" aria-label="Toggle password visibility">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="welcome_reg_cpw">Confirm Password</label>
+              <div class="input-wrap">
+                <input id="welcome_reg_cpw" type="password" name="confirm_password" class="form-control" style="padding-right:40px;" minlength="6" required />
+                <button type="button" class="pw-toggle-btn" data-target="welcome_reg_cpw" aria-label="Toggle password visibility">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">
+            Register &amp; Enter Dashboard <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div>
+      <div class="guest-divider">or explore immediately</div>
+      <div class="guest-box">
+        <p style="font-size:0.85rem;color:#2C2014;margin-bottom:10px;font-weight:500;">
+          Browse our South Indian bridal jewelry showroom and play the 10-question Heritage Quiz without an account.
+        </p>
+        <form method="POST" action="{{ url_for('continue_as_guest') }}">
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            <i class="fa-regular fa-compass"></i> Continue as Guest
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% if showcase %}
+<section style="margin-top:48px;" data-reveal>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:22px;">
+    <div>
+      <span class="tag"><i class="fa-solid fa-gem"></i> Virtual Exhibition Preview</span>
+      <h2 style="font-size:clamp(1.9rem,3vw,2.5rem);color:var(--ivory);margin-top:6px;">South Indian Demo Jewelry Collection &amp; Prices</h2>
+      <p style="color:var(--text-muted);font-size:0.94rem;">Showing {{ showcase | length }} highlighted models from our {{ total_pieces }}-piece demo showroom.</p>
+    </div>
+    <a href="{{ url_for('exhibition') }}" class="btn btn-gold btn-sm">Explore All {{ total_pieces }} Pieces &rarr;</a>
+  </div>
+
+  <div class="grid-3">
+    {% for item in showcase %}
+      <article class="card jewelry-card" data-reveal>
+        <div class="jewelry-media">
+          <div class="card-badges">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              {% if item.discount_percent %}<span class="offer-pill">-{{ item.discount_percent }}% Demo Offer</span>{% endif %}
+              {% if item.is_new %}<span class="badge-new">New</span>{% endif %}
+            </div>
+          </div>
+          <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" style="display:block;height:100%;">
+            {{ render_jewelry_svg(item.svg_type, uid='wel-' ~ loop.index, image=item.image|default('')) }}
+          </a>
+          <button
+            type="button"
+            class="quick-view-trigger"
+            data-name="{{ item.name }}"
+            data-category="{{ item.category }}"
+            data-metal="{{ item.metal }}"
+            data-weight="{{ item.weight_grams }}"
+            data-price="{{ item.price | inr }}"
+            data-story="{{ item.heritage_story }}"
+            data-cart-url="{{ url_for('add_to_cart', item_id=item.item_id) }}"
+            data-wish-url="{{ url_for('add_to_wishlist', item_id=item.item_id) }}"
+            data-detail-url="{{ url_for('jewelry_detail', item_id=item.item_id) }}"
+          ><i class="fa-regular fa-eye"></i> Quick View</button>
+        </div>
+        <div class="jewelry-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tag">{{ item.category }}</span>
+            <span class="badge-demo">Demo Item</span>
+          </div>
+          <h3 class="jewelry-title"><a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a></h3>
+          <div class="jewelry-meta">{{ item.occasion }}</div>
+          <div class="jewelry-price-row">
+            <div>
+              <span class="jewelry-price">{{ item.price | inr }}</span>
+              {% if item.mrp %}<span class="price-mrp">{{ item.mrp | inr }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="jewelry-actions">
+            <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" class="btn btn-gold btn-sm" style="width:100%;">Inspect Piece</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section style="margin-top:44px;" data-reveal>
+  <div class="card" style="padding:32px;background:radial-gradient(circle at top right,rgba(214,181,109,0.14),transparent 55%),linear-gradient(135deg,#17120D,#080808);border-color:var(--border-gold-strong);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+    <div style="max-width:650px;">
+      <span class="tag tag-emerald"><i class="fa-solid fa-award"></i> Open to Guest &amp; Registered Visitors</span>
+      <h2 style="font-size:2.15rem;color:var(--ivory);margin:10px 0 8px;">South Indian Traditional Jewelry Quiz</h2>
+      <p style="color:var(--text-muted);font-size:0.95rem;">
+        Test your knowledge across {{ bank_size or 32 }} curated heritage questions. Every attempt randomly draws 10 questions — score 8/10 or higher to unlock a 10% bridal discount coupon!
+      </p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <form method="POST" action="{{ url_for('quiz_start') }}">
+        <button type="submit" class="btn btn-gold"><i class="fa-solid fa-play"></i> Start Quiz Now</button>
+      </form>
+      <a href="{{ url_for('quiz') }}" class="btn btn-outline">Open Quiz Hub</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panes = document.querySelectorAll('.auth-pane');
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const target = btn.getAttribute('data-tab');
+        tabBtns.forEach(function (b) {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panes.forEach(function (p) { p.classList.toggle('active', p.id === target); });
+      });
+    });
+  })();
+</script>
+{% endblock %}

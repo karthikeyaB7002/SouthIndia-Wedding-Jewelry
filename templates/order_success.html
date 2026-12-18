@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:760px;margin:14px auto;padding:36px;border-color:var(--border-gold-strong);" data-reveal>
+  <div style="text-align:center;margin-bottom:26px;">
+    <div style="width:68px;height:68px;border-radius:50%;background:var(--emerald-bg);color:#6EE7B7;display:inline-grid;place-items:center;font-size:1.95rem;margin-bottom:12px;border:2px solid rgba(110,231,183,0.4);">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <div><span class="tag tag-emerald">Exhibition Order Recorded (Demo)</span></div>
+    <h1 style="font-size:2.45rem;background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:10px;">Subham Bhavatu &mdash; Reservation Saved</h1>
+    <p style="color:var(--text-muted);">Your demonstration bridal order <strong style="color:var(--gold-100);">{{ order.order_id }}</strong> has been recorded securely in the database. No real payment was processed.</p>
+  </div>
+
+  <div style="background:#0D0A08;border:1px solid var(--border-gold);border-radius:14px;padding:18px;margin-bottom:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;font-size:0.9rem;">
+    <div><small style="color:var(--text-muted);display:block;">Order Reference</small><strong style="color:var(--gold-100);">{{ order.order_id }}</strong></div>
+    <div><small style="color:var(--text-muted);display:block;">Recipient</small><strong style="color:var(--gold-100);">{{ order.customer_name }}</strong></div>
+    <div><small style="color:var(--text-muted);display:block;">Delivery Address</small><strong style="color:var(--gold-100);">{{ order.shipping_address }}</strong></div>
+    <div><small style="color:var(--text-muted);display:block;">Placed On</small><strong style="color:var(--gold-100);">{{ order.created_at }}</strong></div>
+  </div>
+
+  <h3 style="font-size:1.55rem;color:var(--gold-100);margin-bottom:10px;">Ordered Heirlooms</h3>
+  <div style="border-top:1px solid var(--border-gold);margin-bottom:22px;">
+    {% for item in order['items'] %}
+      <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(212,175,55,0.16);font-size:0.94rem;">
+        <span>{{ item.name }} &times; {{ item.quantity }}</span>
+        <strong style="color:var(--gold-100);">{{ (item.unit_price * item.quantity) | inr }}</strong>
+      </div>
+    {% endfor %}
+    <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:0.94rem;">
+      <span>Subtotal</span>
+      <span>{{ order.subtotal | inr }}</span>
+    </div>
+    {% if order.coupon_applied %}
+      <div style="display:flex;justify-content:space-between;padding:6px 0;color:#6EE7B7;font-size:0.94rem;">
+        <span>Coupon ({{ order.coupon_applied }} &bull; 10% Off)</span>
+        <strong>-{{ order.discount_amount | inr }}</strong>
+      </div>
+    {% endif %}
+    <div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border-gold);font-size:1.32rem;color:var(--gold-300);font-weight:800;">
+      <span>Simulated Order Total</span>
+      <span>{{ order.total_amount | inr }}</span>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-gold">Go to User Dashboard</a>
+    <a href="{{ url_for('exhibition') }}" class="btn btn-outline">Continue Exploring Collection</a>
+  </div>
+</div>
+{% endblock %}

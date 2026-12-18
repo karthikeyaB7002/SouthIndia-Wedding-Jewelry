@@ -1,0 +1,469 @@
+{% extends "base.html" %}
+
+{% block title %}South Indian Traditional Jewelry Quiz | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+  .quiz-shell { max-width: 880px; margin: 0 auto; }
+  .quiz-hero {
+    background: linear-gradient(135deg, #1B1510 0%, #0A0807 100%);
+    border: 1.5px solid var(--border-gold-strong);
+    border-radius: 22px;
+    padding: 36px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-card);
+  }
+  .quiz-hero h1 {
+    font-size: clamp(2rem, 3.6vw, 2.8rem);
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 10px 0 10px;
+  }
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 24px 0 26px;
+  }
+  .rule-box {
+    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid var(--border-gold);
+    border-radius: 14px;
+    padding: 15px 12px;
+    text-align: center;
+  }
+  .rule-box strong {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem;
+    color: var(--gold-300);
+    line-height: 1.1;
+  }
+  .rule-box span { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+
+  .quiz-topbar {
+    background: linear-gradient(135deg, #19140F, #0D0A08);
+    border: 1.5px solid var(--border-gold-strong);
+    border-radius: 18px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-card);
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .progress-label { font-weight: 700; color: var(--gold-300); font-size: 1rem; }
+  .answered-pill {
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid var(--border-gold);
+    color: var(--gold-100);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--gold-grad);
+    border-radius: 999px;
+    transition: width 0.35s var(--ease);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
+  }
+  .step-dots { display: flex; flex-wrap: wrap; gap: 8px; }
+  .step-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border-gold);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .step-dot.answered { background: rgba(212, 175, 55, 0.24); border-color: var(--gold-500); color: var(--gold-100); }
+  .step-dot.active {
+    background: var(--gold-grad);
+    border-color: var(--gold-100);
+    color: var(--bg-black);
+    transform: scale(1.1);
+    box-shadow: 0 0 16px rgba(212, 175, 55, 0.55);
+  }
+
+  .question-stage { padding: 32px; border-color: var(--border-gold-strong); }
+  .question-slide { display: none; animation: fadeSlide 0.28s var(--ease); }
+  .question-slide.active { display: block; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .q-text { font-size: clamp(1.38rem, 2.5vw, 1.72rem); color: var(--gold-100); line-height: 1.28; margin: 12px 0 22px; }
+  .options-stack { display: grid; gap: 12px; }
+  .opt-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1.5px solid var(--border-gold);
+    border-radius: 13px;
+    background: #0D0A08;
+    color: var(--text-main);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s var(--ease), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .opt-card:hover {
+    border-color: var(--gold-300);
+    background: #1B150F;
+    transform: translateX(5px);
+  }
+  .opt-card.selected {
+    border-color: var(--gold-100);
+    background: var(--champagne-grad);
+    color: var(--bg-black);
+    font-weight: 700;
+    box-shadow: 0 10px 24px rgba(212, 175, 55, 0.28);
+    transform: translateX(5px);
+  }
+  .opt-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(212, 175, 55, 0.16);
+    color: var(--gold-300);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .opt-card.selected .opt-letter { background: var(--bg-black); color: var(--gold-300); }
+  .opt-card input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+
+  .quiz-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(212, 175, 55, 0.18);
+    flex-wrap: wrap;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(6px);
+    z-index: 300;
+    place-items: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal-card {
+    background: linear-gradient(155deg, #1A1510, #0D0A08);
+    color: var(--text-main);
+    border: 2px solid var(--gold-500);
+    border-radius: 20px;
+    max-width: 470px;
+    width: 100%;
+    padding: 30px;
+    box-shadow: 0 28px 66px rgba(0, 0, 0, 0.72);
+    text-align: center;
+  }
+  .modal-card h3 { font-size: 1.9rem; color: var(--gold-100); margin-bottom: 8px; }
+
+  .attempt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    flex-wrap: wrap;
+  }
+  .attempt-row:last-child { border-bottom: none; }
+
+  @media (max-width: 700px) {
+    .rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quiz-hero, .question-stage { padding: 22px 18px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-shell">
+  {% if attempt %}
+    <div class="quiz-topbar" data-reveal>
+      <div class="progress-head">
+        <div>
+          <span class="progress-label" id="progressLabel">Question 1 of {{ select_count }}</span>
+          <span style="font-size:0.78rem;color:var(--text-muted);margin-left:8px;">Attempt {{ attempt.attempt_id }}</span>
+        </div>
+        <span class="answered-pill" id="answeredCountPill">0 / {{ select_count }} Answered</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:{{ (100 / select_count) | round(1) }}%;"></div>
+      </div>
+      <div class="step-dots" id="stepDots">
+        {% for q in questions %}
+          <button type="button" class="step-dot {% if loop.index0 == 0 %}active{% endif %}" data-step="{{ loop.index0 }}">
+            {{ loop.index }}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('quiz_submit') }}" id="quizAttemptForm" class="card question-stage" data-reveal>
+      <input type="hidden" name="attempt_id" value="{{ attempt.attempt_id }}" />
+
+      {% for q in questions %}
+        {% set q_num = loop.index %}
+        {% set q_idx = loop.index0 %}
+        <div class="question-slide {% if q_idx == 0 %}active{% endif %}" data-index="{{ q_idx }}" data-qid="{{ q.question_id }}">
+          <span class="tag"><i class="fa-solid fa-gem"></i> Question {{ q_num }} &bull; {{ q.category }}</span>
+          <h2 class="q-text">{{ q_num }}. {{ q.question }}</h2>
+
+          <div class="options-stack">
+            {% set letters = ['A', 'B', 'C', 'D'] %}
+            {% for opt in q.options %}
+              <label class="opt-card">
+                <input type="radio" name="ans_{{ q.question_id }}" value="{{ opt }}" />
+                <span class="opt-letter">{{ letters[loop.index0] }}</span>
+                <span>{{ opt }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+
+      <div class="quiz-controls">
+        <button type="button" class="btn btn-outline" id="prevBtn" disabled>&larr; Previous</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-left:auto;">
+          <button type="button" class="btn btn-gold" id="nextBtn">Next Question &rarr;</button>
+          <button type="button" class="btn btn-primary" id="openSubmitModalBtn">Submit Quiz</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="modal-backdrop" id="confirmSubmitModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-card">
+        <span class="tag" style="margin-bottom:8px;">Confirm Submission</span>
+        <h3 id="confirmTitle">Submit Your Quiz Answers?</h3>
+        <p id="confirmSummaryText" style="color:var(--text-muted);margin-bottom:22px;font-size:0.94rem;">
+          You have answered 0 of {{ select_count }} questions. Once submitted, your score will be calculated immediately.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" id="cancelSubmitBtn">Review Answers</button>
+          <button type="button" class="btn btn-gold" id="confirmSubmitBtn">Yes, Submit Quiz</button>
+        </div>
+      </div>
+    </div>
+
+  {% else %}
+    <section class="quiz-hero" data-reveal>
+      <span class="tag"><i class="fa-solid fa-crown"></i> Sri Anandha Cultural Challenge</span>
+      <h1>South Indian Traditional Jewelry Quiz</h1>
+      <p style="color:var(--text-muted);max-width:650px;">
+        Celebrate the sacred artistry of Tamil, Telugu, Kerala, and temple wedding goldsmithing.
+        Each attempt randomly draws <strong>{{ select_count }} unique questions</strong> from our
+        <strong>{{ bank_size }}-question</strong> archive.
+      </p>
+
+      <div class="rules-grid">
+        <div class="rule-box"><strong>{{ bank_size }}+</strong><span>Question Vault</span></div>
+        <div class="rule-box"><strong>{{ select_count }}</strong><span>Random Questions</span></div>
+        <div class="rule-box"><strong>{{ pass_score }}/{{ select_count }}</strong><span>Passing Score (80%)</span></div>
+        <div class="rule-box"><strong>10% OFF</strong><span>Bridal Coupon Reward</span></div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <form method="POST" action="{{ url_for('quiz_start') }}" id="startQuizForm">
+          <button type="submit" id="startQuizBtn" class="btn btn-gold" style="font-size:1rem;padding:13px 28px;">
+            <span id="startQuizBtnLabel">Start Quiz Now <i class="fa-solid fa-arrow-right"></i></span>
+          </button>
+        </form>
+        {% if not is_guest_actor %}
+          <a href="{{ url_for('my_coupons') }}" class="btn btn-outline">View My Coupons ({{ active_coupons | length }} Active)</a>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-outline">Register to Save Coupons</a>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if active_coupons %}
+      <div class="card" style="padding:20px 24px;margin-bottom:22px;background:var(--emerald-bg);border-color:rgba(110,231,183,0.35);" data-reveal>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <strong style="color:#6EE7B7;font-size:1.05rem;"><i class="fa-solid fa-ticket"></i> Active 10% Bridal Coupon Available</strong>
+            <div style="font-size:0.88rem;color:#D1FAE5;">
+              Code: <code>{{ active_coupons[0].coupon_code }}</code> &bull; Expires {{ active_coupons[0].expires_at[:10] }}
+            </div>
+          </div>
+          <a href="{{ url_for('cart') }}" class="btn btn-emerald btn-sm">Apply in Cart &rarr;</a>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if attempts %}
+      <section class="card" style="padding:24px;" data-reveal>
+        <h2 style="font-size:1.75rem;color:var(--gold-100);margin-bottom:10px;">Your Recent Quiz Attempts</h2>
+        {% for att in attempts[:6] %}
+          <div class="attempt-row">
+            <div>
+              <strong>{{ att.attempt_id }}</strong>
+              <div style="font-size:0.82rem;color:var(--text-muted);">
+                Started {{ att.created_at[:16].replace('T', ' ') }} UTC
+                {% if att.status != 'IN_PROGRESS' %}
+                  &bull; Score: <strong>{{ att.score }}/{{ att.total }}</strong> ({{ att.percentage }}%)
+                {% endif %}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              {% if att.status == 'PASSED' %}
+                <span class="tag tag-emerald">Passed</span>
+                <a href="{{ url_for('quiz_result', attempt_id=att.attempt_id) }}" class="btn btn-outline btn-sm">View Result</a>
+              {% elif att.status == 'FAILED' %}
+                <span class="tag">Scored {{ att.score }}/{{ att.total }}</span>
+                <a href="{{ url_for('quiz_result', attempt_id=att.attempt_id) }}" class="btn btn-outline btn-sm">Review Answers</a>
+              {% else %}
+                <span class="tag">In Progress</span>
+                <a href="{{ url_for('quiz_attempt', attempt_id=att.attempt_id) }}" class="btn btn-gold btn-sm">Resume</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if attempt %}
+<script>
+  (function () {
+    const form = document.getElementById('quizAttemptForm');
+    if (!form) return;
+
+    const slides = Array.from(form.querySelectorAll('.question-slide'));
+    const dots = Array.from(document.querySelectorAll('.step-dot'));
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressFill = document.getElementById('progressFill');
+    const answeredPill = document.getElementById('answeredCountPill');
+
+    const modal = document.getElementById('confirmSubmitModal');
+    const openModalBtn = document.getElementById('openSubmitModalBtn');
+    const cancelModalBtn = document.getElementById('cancelSubmitBtn');
+    const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
+    const confirmSummaryText = document.getElementById('confirmSummaryText');
+
+    const total = slides.length;
+    let currentIndex = 0;
+
+    function countAnswered() {
+      let count = 0;
+      slides.forEach(function (slide, idx) {
+        const checked = slide.querySelector('input[type="radio"]:checked');
+        if (checked) {
+          count += 1;
+          dots[idx].classList.add('answered');
+        } else {
+          dots[idx].classList.remove('answered');
+        }
+      });
+      return count;
+    }
+
+    function showSlide(index) {
+      if (index < 0 || index >= total) return;
+      currentIndex = index;
+
+      slides.forEach(function (slide, idx) { slide.classList.toggle('active', idx === currentIndex); });
+      dots.forEach(function (dot, idx) { dot.classList.toggle('active', idx === currentIndex); });
+
+      progressLabel.textContent = 'Question ' + (currentIndex + 1) + ' of ' + total;
+      progressFill.style.width = (((currentIndex + 1) / total) * 100).toFixed(1) + '%';
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.style.display = currentIndex === total - 1 ? 'none' : 'inline-flex';
+    }
+
+    form.addEventListener('change', function (e) {
+      if (e.target && e.target.type === 'radio') {
+        const slide = e.target.closest('.question-slide');
+        if (slide) {
+          slide.querySelectorAll('.opt-card').forEach(function (card) {
+            const input = card.querySelector('input[type="radio"]');
+            card.classList.toggle('selected', Boolean(input && input.checked));
+          });
+        }
+        answeredPill.textContent = countAnswered() + ' / ' + total + ' Answered';
+      }
+    });
+
+    prevBtn.addEventListener('click', function () { showSlide(currentIndex - 1); });
+    nextBtn.addEventListener('click', function () { showSlide(currentIndex + 1); });
+
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        const idx = parseInt(dot.getAttribute('data-step'), 10);
+        if (!isNaN(idx)) showSlide(idx);
+      });
+    });
+
+    openModalBtn.addEventListener('click', function () {
+      const answered = countAnswered();
+      const remaining = total - answered;
+      confirmSummaryText.textContent = remaining > 0
+        ? 'You have answered ' + answered + ' of ' + total + ' questions (' + remaining + ' unanswered). Are you sure you want to submit now?'
+        : 'All ' + total + ' questions are answered! Submit now to view your official score and coupon reward.';
+      modal.classList.add('open');
+    });
+
+    cancelModalBtn.addEventListener('click', function () { modal.classList.remove('open'); });
+    confirmSubmitBtn.addEventListener('click', function () {
+      confirmSubmitBtn.disabled = true;
+      confirmSubmitBtn.textContent = 'Submitting...';
+      form.submit();
+    });
+
+    showSlide(0);
+  })();
+</script>
+{% else %}
+<script>
+  (function () {
+    const startForm = document.getElementById('startQuizForm');
+    const startBtn = document.getElementById('startQuizBtn');
+    const startLabel = document.getElementById('startQuizBtnLabel');
+    if (startForm && startBtn && startLabel) {
+      startForm.addEventListener('submit', function () {
+        if (startBtn.disabled) return;
+        startBtn.disabled = true;
+        startLabel.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Selecting 10 Random Questions...';
+      });
+    }
+  })();
+</script>
+{% endif %}
+{% endblock %}

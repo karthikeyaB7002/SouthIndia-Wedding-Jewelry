@@ -1,0 +1,670 @@
+{% extends "base.html" %}
+{% from "_artwork.html" import render_jewelry_svg %}
+
+{% block title %}Sri Anandha Jewelers | Timeless Beauty. Eternal Heritage.{% endblock %}
+{% block body_class %}has-hero{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Full-Screen Cinematic Bridal Hero */
+  .hero-cinematic {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 132px 0 72px;
+    background-color: var(--bg-primary);
+    background-image:
+      linear-gradient(90deg, rgba(8, 8, 8, 0.94) 0%, rgba(8, 8, 8, 0.78) 44%, rgba(8, 8, 8, 0.18) 100%),
+      linear-gradient(180deg, rgba(8, 8, 8, 0.45) 0%, rgba(8, 8, 8, 0.0) 35%, rgba(8, 8, 8, 0.92) 100%),
+      url("{{ url_for('static', filename='images/products/south_indian_bride_hero.jpg') }}");
+    background-size: cover;
+    background-position: right center;
+    border-bottom: 1px solid var(--border-gold);
+    overflow: hidden;
+  }
+  .hero-copy {
+    max-width: 630px;
+    position: relative;
+    z-index: 2;
+    animation: heroFadeUp 0.9s var(--ease) both;
+  }
+  @keyframes heroFadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-gold-strong);
+    background: rgba(20, 17, 14, 0.85);
+    color: var(--gold-champagne);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero-cinematic h1 {
+    font-size: clamp(2.85rem, 5.4vw, 4.7rem);
+    line-height: 1.02;
+    letter-spacing: 0.03em;
+    margin-bottom: 20px;
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-cinematic p {
+    color: var(--ivory);
+    font-size: 1.1rem;
+    line-height: 1.72;
+    max-width: 540px;
+    margin-bottom: 32px;
+    opacity: 0.92;
+  }
+  .hero-cta-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 34px;
+  }
+  .hero-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(214, 181, 109, 0.22);
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+  .hero-metrics strong {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.55rem;
+    color: var(--gold-champagne);
+    line-height: 1.1;
+  }
+
+  /* Shared Home Section Styling */
+  .section-band { margin: 64px 0; }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .section-head h2 {
+    font-size: clamp(2rem, 3.2vw, 2.7rem);
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-top: 6px;
+  }
+  .section-head p { color: var(--text-muted); font-size: 0.95rem; max-width: 600px; }
+
+  /* Featured Categories Strip */
+  .cat-showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .cat-photo-card {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    height: 250px;
+    border: 1px solid var(--border-gold);
+    background: var(--bg-secondary);
+    transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+  .cat-photo-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold-champagne);
+    box-shadow: var(--shadow-gold);
+  }
+  .cat-photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+  .cat-photo-card:hover img { transform: scale(1.08); }
+  .cat-photo-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 8, 8, 0.08) 25%, rgba(8, 8, 8, 0.92) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+  }
+  .cat-photo-overlay h3 { font-size: 1.5rem; color: var(--ivory); margin-bottom: 2px; }
+  .cat-photo-overlay span { font-size: 0.78rem; color: var(--gold-champagne); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+
+  /* Editorial Split Showcase (Bridal & Temple) */
+  .editorial-split {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 28px;
+    align-items: center;
+    background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary));
+    border: 1px solid var(--border-gold);
+    border-radius: 22px;
+    padding: 32px;
+    box-shadow: var(--shadow-card);
+  }
+  .editorial-split.reverse { grid-template-columns: 0.95fr 1.05fr; }
+  .editorial-visual {
+    border-radius: 16px;
+    overflow: hidden;
+    height: 390px;
+    border: 1px solid var(--border-gold);
+    background: #080808;
+  }
+  .editorial-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+  .editorial-visual:hover img { transform: scale(1.05); }
+  .editorial-content h3 {
+    font-size: clamp(1.85rem, 2.8vw, 2.35rem);
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 10px 0 12px;
+  }
+  .editorial-content p { color: var(--text-muted); margin-bottom: 20px; }
+  .mini-item-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .mini-item-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(8, 8, 8, 0.72);
+    border: 1px solid rgba(214, 181, 109, 0.2);
+    transition: border-color 0.25s;
+  }
+  .mini-item-chip:hover { border-color: var(--gold-champagne); }
+  .mini-item-chip img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+  .mini-item-chip strong { display: block; font-size: 0.84rem; color: var(--ivory); line-height: 1.25; }
+  .mini-item-chip span { font-size: 0.76rem; color: var(--gold-champagne); font-weight: 700; }
+
+  /* Wedding Trio */
+  .wedding-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .wedding-card {
+    background: linear-gradient(155deg, var(--bg-secondary), #0C0A08);
+    border: 1px solid var(--border-gold);
+    border-radius: 18px;
+    padding: 26px;
+    transition: transform 0.3s var(--ease), border-color 0.3s;
+  }
+  .wedding-card:hover { transform: translateY(-5px); border-color: var(--gold-champagne); }
+  .wedding-card h3 { font-size: 1.55rem; color: var(--ivory); margin: 10px 0 8px; }
+  .wedding-card p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; }
+
+  /* Quiz Promotional Banner */
+  .quiz-promo-banner {
+    background: radial-gradient(circle at top right, rgba(214, 181, 109, 0.16), transparent 55%), linear-gradient(135deg, #17120D, #080808);
+    border: 1.5px solid var(--border-gold-strong);
+    border-radius: 22px;
+    padding: 40px 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Testimonials */
+  .testimonial-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-gold);
+    border-radius: 18px;
+    padding: 26px;
+  }
+  .testimonial-stars { color: var(--gold-champagne); font-size: 0.88rem; margin-bottom: 12px; }
+
+  /* Newsletter Box */
+  .newsletter-box {
+    background: linear-gradient(135deg, #16120D, #0B0907);
+    border: 1px solid var(--border-gold-strong);
+    border-radius: 22px;
+    padding: 40px 34px;
+    text-align: center;
+  }
+  .newsletter-form {
+    max-width: 520px;
+    margin: 22px auto 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .newsletter-form input { flex: 1; min-width: 220px; }
+
+  @media (max-width: 980px) {
+    .hero-cinematic {
+      min-height: 82vh;
+      background-image:
+        linear-gradient(180deg, rgba(8, 8, 8, 0.55) 0%, rgba(8, 8, 8, 0.92) 72%, rgba(8, 8, 8, 0.98) 100%),
+        url("{{ url_for('static', filename='images/products/south_indian_bride_hero.jpg') }}");
+      background-position: center top;
+      padding: 150px 0 64px;
+    }
+    .cat-showcase-grid, .wedding-trio, .editorial-split, .editorial-split.reverse { grid-template-columns: 1fr; }
+    .editorial-visual { height: 290px; }
+  }
+  @media (max-width: 600px) {
+    .mini-item-list { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block full_bleed_hero %}
+<section class="hero-cinematic">
+  <div class="container">
+    <div class="hero-copy">
+      <div class="hero-kicker"><i class="fa-solid fa-crown"></i> Royal South Indian Bridal Atelier</div>
+      <h1>TIMELESS BEAUTY. ETERNAL HERITAGE.</h1>
+      <p>
+        Discover the artistry of traditional South Indian jewelry, crafted to celebrate every beautiful moment.
+      </p>
+      <div class="hero-cta-group">
+        <a href="{{ url_for('exhibition') }}" class="btn btn-gold">
+          <i class="fa-solid fa-gem"></i> EXPLORE COLLECTION
+        </a>
+        <a href="#temple-heritage" class="btn btn-outline">
+          <i class="fa-solid fa-landmark"></i> DISCOVER OUR HERITAGE
+        </a>
+      </div>
+      <div class="hero-metrics">
+        <div><strong>{{ total_pieces }}</strong>Demo Exhibition Pieces</div>
+        <div><strong>10% Off</strong>Heritage Quiz Reward</div>
+        <div><strong>South Indian</strong>Temple, Bridal &amp; Kemp</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- 1. Featured Collections -->
+<section class="section-band" data-reveal>
+  <div class="section-head">
+    <div>
+      <span class="tag"><i class="fa-solid fa-layer-group"></i> Curated Departments</span>
+      <h2>Featured Collections</h2>
+      <p>Explore ceremonial South Indian adornments arranged by regional temple and bridal lineage.</p>
+    </div>
+    <a href="{{ url_for('exhibition') }}" class="btn btn-outline btn-sm">View All {{ total_pieces }} Pieces</a>
+  </div>
+  <div class="cat-showcase-grid">
+    <a href="{{ url_for('exhibition', category='Haram & Mala') }}" class="cat-photo-card">
+      <img src="{{ url_for('static', filename='images/products/kasu_mala.jpg') }}" alt="Haram & Kasu Mala" loading="lazy" />
+      <div class="cat-photo-overlay">
+        <span>Muhurtham Royalty</span>
+        <h3>Haram &amp; Kasu Mala</h3>
+      </div>
+    </a>
+    <a href="{{ url_for('exhibition', category='Necklaces & Chokers') }}" class="cat-photo-card">
+      <img src="{{ url_for('static', filename='images/products/choker_attigai.jpg') }}" alt="Attigai & Kemp Chokers" loading="lazy" />
+      <div class="cat-photo-overlay">
+        <span>Collarbone Statements</span>
+        <h3>Necklaces &amp; Chokers</h3>
+      </div>
+    </a>
+    <a href="{{ url_for('exhibition', category='Bangles & Kada') }}" class="cat-photo-card">
+      <img src="{{ url_for('static', filename='images/products/antique_gold_bangles.jpg') }}" alt="Antique Gold Bangles & Kada" loading="lazy" />
+      <div class="cat-photo-overlay">
+        <span>Valayal &amp; Kappu</span>
+        <h3>Bangles &amp; Bridal Kada</h3>
+      </div>
+    </a>
+    <a href="{{ url_for('exhibition', category='Earrings & Jhumkas') }}" class="cat-photo-card">
+      <img src="{{ url_for('static', filename='images/products/jhumka_mattal.jpg') }}" alt="Jhumkas & Diamond Studs" loading="lazy" />
+      <div class="cat-photo-overlay">
+        <span>Bell Drops &amp; Thodu</span>
+        <h3>Earrings &amp; Jhumkas</h3>
+      </div>
+    </a>
+    <a href="{{ url_for('exhibition', category='Rings') }}" class="cat-photo-card">
+      <img src="{{ url_for('static', filename='images/products/gold_diamond_rings.jpg') }}" alt="Temple & Polki Diamond Rings" loading="lazy" />
+      <div class="cat-photo-overlay">
+        <span>Mandapam &amp; Polki</span>
+        <h3>Traditional &amp; Diamond Rings</h3>
+      </div>
+    </a>
+    <a href="{{ url_for('exhibition', category='Bridal Collection') }}" class="cat-photo-card">
+      <img src="{{ url_for('static', filename='images/products/hero_bridal.jpg') }}" alt="Complete Bridal Sets" loading="lazy" />
+      <div class="cat-photo-overlay">
+        <span>Complete Trousseau</span>
+        <h3>Bridal Collection</h3>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- 2. Bridal Jewelry Showcase -->
+<section class="section-band" data-reveal>
+  <div class="editorial-split">
+    <div class="editorial-visual">
+      <img src="{{ url_for('static', filename='images/products/hero_bridal.jpg') }}" alt="South Indian Bridal Jewelry Suite" loading="lazy" />
+    </div>
+    <div class="editorial-content">
+      <span class="tag"><i class="fa-solid fa-crown"></i> Signature Spotlight</span>
+      <h3>Bridal Jewelry Showcase</h3>
+      <p>
+        From layered Ashta Lakshmi coin malas to Kanjeevaram-ready Kemp Attigai chokers, discover balanced bridal proportions designed for every ceremony from Nalangu to Muhurtham.
+      </p>
+      <div class="mini-item-list">
+        {% for item in bridal_showcase %}
+          <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" class="mini-item-chip">
+            <img src="{{ url_for('static', filename='images/products/' + (item.image or 'hero_bridal.jpg')) }}" alt="{{ item.name }}" loading="lazy" />
+            <div>
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.price | inr }}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+      <a href="{{ url_for('exhibition', category='Bridal Collection') }}" class="btn btn-gold btn-sm">Explore Bridal Suite</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Traditional Temple Jewelry -->
+<section class="section-band" id="temple-heritage" data-reveal>
+  <div class="editorial-split reverse">
+    <div class="editorial-content">
+      <span class="tag"><i class="fa-solid fa-om"></i> Sacred Craftsmanship</span>
+      <h3>Traditional Temple Jewelry</h3>
+      <p>
+        Hand-embossed Nakshi gold reliefs inspired by Chola bronzes and Vijayanagara temple pillars — pairing Mahalakshmi Oddiyanams, Mayil Vanki armlets, and Gopuram Rakodis.
+      </p>
+      <div class="mini-item-list">
+        {% for item in temple_pieces %}
+          <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" class="mini-item-chip">
+            <img src="{{ url_for('static', filename='images/products/' + (item.image or 'oddiyanam_vanki.jpg')) }}" alt="{{ item.name }}" loading="lazy" />
+            <div>
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.price | inr }}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+      <a href="{{ url_for('exhibition', category='Waist & Arm Ornaments') }}" class="btn btn-outline btn-sm">View Temple Ornaments</a>
+    </div>
+    <div class="editorial-visual">
+      <img src="{{ url_for('static', filename='images/products/oddiyanam_vanki.jpg') }}" alt="Traditional Temple Oddiyanam & Vanki" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<!-- 4. Trending Collections -->
+<section class="section-band">
+  <div class="section-head" data-reveal>
+    <div>
+      <span class="tag"><i class="fa-solid fa-fire-flame-curved"></i> Most Admired</span>
+      <h2>Trending Collections</h2>
+      <p>Pieces capturing the spotlight across this season's Telugu, Tamil, and Karnataka bridal galleries.</p>
+    </div>
+    <a href="{{ url_for('exhibition') }}" class="btn btn-outline btn-sm">Browse All</a>
+  </div>
+  <div class="grid-3">
+    {% for item in trending[:3] %}
+      <article class="card jewelry-card" data-reveal>
+        <div class="jewelry-media">
+          <div class="card-badges">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              {% if item.discount_percent %}<span class="offer-pill">{{ item.discount_percent }}% Off</span>{% endif %}
+              {% if item.is_new %}<span class="badge-new">New</span>{% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('add_to_wishlist', item_id=item.item_id) }}" style="margin:0;">
+              <button type="submit" class="heart-btn" title="Save to Wishlist" aria-label="Save to Wishlist"><i class="fa-regular fa-heart"></i></button>
+            </form>
+          </div>
+          <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" style="display:block;height:100%;">
+            {{ render_jewelry_svg(item.svg_type, uid='trend-' ~ loop.index, image=item.image|default('')) }}
+          </a>
+          <button type="button" class="quick-view-trigger"
+            data-name="{{ item.name }}" data-category="{{ item.category }}" data-metal="{{ item.metal }}"
+            data-weight="{{ item.weight_grams }}" data-price="{{ item.price | inr }}"
+            data-story="{{ item.heritage_story }}" data-cart-url="{{ url_for('add_to_cart', item_id=item.item_id) }}"
+            data-wish-url="{{ url_for('add_to_wishlist', item_id=item.item_id) }}"
+            data-detail-url="{{ url_for('jewelry_detail', item_id=item.item_id) }}">
+            <i class="fa-regular fa-eye"></i> Quick View
+          </button>
+        </div>
+        <div class="jewelry-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tag">{{ item.category }}</span>
+            <span class="badge-demo">Demo Item</span>
+          </div>
+          <h3 class="jewelry-title"><a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a></h3>
+          <div class="jewelry-meta">{{ item.occasion }}</div>
+          <div class="jewelry-price-row">
+            <div>
+              <span class="jewelry-price">{{ item.price | inr }}</span>
+              {% if item.mrp %}<span class="price-mrp">{{ item.mrp | inr }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="jewelry-actions">
+            <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" class="btn btn-outline btn-sm">Details</a>
+            <form method="POST" action="{{ url_for('add_to_cart', item_id=item.item_id) }}" style="flex:1;">
+              <button type="submit" class="btn btn-gold btn-sm" style="width:100%;"><i class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 5. Best-Selling Jewelry -->
+<section class="section-band">
+  <div class="section-head" data-reveal>
+    <div>
+      <span class="tag"><i class="fa-solid fa-star"></i> Collector Favorites</span>
+      <h2>Best-Selling Jewelry</h2>
+      <p>Iconic South Indian bridal essentials prized across generations.</p>
+    </div>
+    <a href="{{ url_for('exhibition', sort='price_desc') }}" class="btn btn-outline btn-sm">Explore Icons</a>
+  </div>
+  <div class="grid-3">
+    {% for item in bestsellers[:3] %}
+      <article class="card jewelry-card" data-reveal>
+        <div class="jewelry-media">
+          <div class="card-badges">
+            <span class="offer-pill">Bestseller{% if item.discount_percent %} &bull; -{{ item.discount_percent }}%{% endif %}</span>
+            <form method="POST" action="{{ url_for('add_to_wishlist', item_id=item.item_id) }}" style="margin:0;">
+              <button type="submit" class="heart-btn" title="Save to Wishlist" aria-label="Save to Wishlist"><i class="fa-regular fa-heart"></i></button>
+            </form>
+          </div>
+          <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" style="display:block;height:100%;">
+            {{ render_jewelry_svg(item.svg_type, uid='best-' ~ loop.index, image=item.image|default('')) }}
+          </a>
+          <button type="button" class="quick-view-trigger"
+            data-name="{{ item.name }}" data-category="{{ item.category }}" data-metal="{{ item.metal }}"
+            data-weight="{{ item.weight_grams }}" data-price="{{ item.price | inr }}"
+            data-story="{{ item.heritage_story }}" data-cart-url="{{ url_for('add_to_cart', item_id=item.item_id) }}"
+            data-wish-url="{{ url_for('add_to_wishlist', item_id=item.item_id) }}"
+            data-detail-url="{{ url_for('jewelry_detail', item_id=item.item_id) }}">
+            <i class="fa-regular fa-eye"></i> Quick View
+          </button>
+        </div>
+        <div class="jewelry-body">
+          <span class="tag">{{ item.category }}</span>
+          <h3 class="jewelry-title"><a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a></h3>
+          <div class="jewelry-meta">{{ item.craftsmanship }}</div>
+          <div class="jewelry-price-row">
+            <div>
+              <span class="jewelry-price">{{ item.price | inr }}</span>
+              {% if item.mrp %}<span class="price-mrp">{{ item.mrp | inr }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="jewelry-actions">
+            <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" class="btn btn-outline btn-sm">Inspect</a>
+            <form method="POST" action="{{ url_for('add_to_cart', item_id=item.item_id) }}" style="flex:1;">
+              <button type="submit" class="btn btn-gold btn-sm" style="width:100%;"><i class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 6. New Arrivals -->
+<section class="section-band">
+  <div class="section-head" data-reveal>
+    <div>
+      <span class="tag"><i class="fa-solid fa-sparkles"></i> Latest Exhibition Releases</span>
+      <h2>New Arrivals</h2>
+      <p>Newly unveiled demo designs including diamond floral thodu studs, sculpted bangles, and temple rings.</p>
+    </div>
+    <a href="{{ url_for('exhibition', sort='new_arrivals') }}" class="btn btn-outline btn-sm">View New Arrivals</a>
+  </div>
+  <div class="grid-3">
+    {% for item in new_arrivals[:3] %}
+      <article class="card jewelry-card" data-reveal>
+        <div class="jewelry-media">
+          <div class="card-badges">
+            <span class="badge-new">New Arrival</span>
+            <form method="POST" action="{{ url_for('add_to_wishlist', item_id=item.item_id) }}" style="margin:0;">
+              <button type="submit" class="heart-btn" title="Save to Wishlist" aria-label="Save to Wishlist"><i class="fa-regular fa-heart"></i></button>
+            </form>
+          </div>
+          <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" style="display:block;height:100%;">
+            {{ render_jewelry_svg(item.svg_type, uid='new-' ~ loop.index, image=item.image|default('')) }}
+          </a>
+          <button type="button" class="quick-view-trigger"
+            data-name="{{ item.name }}" data-category="{{ item.category }}" data-metal="{{ item.metal }}"
+            data-weight="{{ item.weight_grams }}" data-price="{{ item.price | inr }}"
+            data-story="{{ item.heritage_story }}" data-cart-url="{{ url_for('add_to_cart', item_id=item.item_id) }}"
+            data-wish-url="{{ url_for('add_to_wishlist', item_id=item.item_id) }}"
+            data-detail-url="{{ url_for('jewelry_detail', item_id=item.item_id) }}">
+            <i class="fa-regular fa-eye"></i> Quick View
+          </button>
+        </div>
+        <div class="jewelry-body">
+          <span class="tag">{{ item.category }}</span>
+          <h3 class="jewelry-title"><a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a></h3>
+          <div class="jewelry-meta">{{ item.occasion }}</div>
+          <div class="jewelry-price-row">
+            <div>
+              <span class="jewelry-price">{{ item.price | inr }}</span>
+              {% if item.mrp %}<span class="price-mrp">{{ item.mrp | inr }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="jewelry-actions">
+            <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}" class="btn btn-outline btn-sm">Details</a>
+            <form method="POST" action="{{ url_for('add_to_cart', item_id=item.item_id) }}" style="flex:1;">
+              <button type="submit" class="btn btn-gold btn-sm" style="width:100%;"><i class="fa-solid fa-bag-shopping"></i> Add to Cart</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 7. Wedding Collections -->
+<section class="section-band" data-reveal>
+  <div class="section-head">
+    <div>
+      <span class="tag"><i class="fa-solid fa-ring"></i> Ceremonial Styling</span>
+      <h2>Wedding Collections</h2>
+      <p>Layered jewelry compositions thoughtfully paired for every sacred wedding ritual.</p>
+    </div>
+  </div>
+  <div class="wedding-trio">
+    <div class="wedding-card">
+      <span class="tag">Muhurtham Morning</span>
+      <h3>Vedic Temple Layering</h3>
+      <p>Pair a tight Kemp Attigai with an heirloom Lakshmi Kasu Mala and temple Oddiyanam over crimson Kanjeevaram silk.</p>
+      <a href="{{ url_for('exhibition', category='Haram & Mala') }}" style="color:var(--gold-champagne);font-weight:700;font-size:0.86rem;">Explore Muhurtham Pieces &rarr;</a>
+    </div>
+    <div class="wedding-card">
+      <span class="tag">Sangeet &amp; Nalangu</span>
+      <h3>Coastal Pearl &amp; Jasmine</h3>
+      <p>Drape Guttapusalu cascading pearls alongside delicate Mullai Mottu buds and floral diamond thodu earrings.</p>
+      <a href="{{ url_for('exhibition', category='Earrings & Jhumkas') }}" style="color:var(--gold-champagne);font-weight:700;font-size:0.86rem;">Explore Reception Pieces &rarr;</a>
+    </div>
+    <div class="wedding-card">
+      <span class="tag">Poo Jadai Adornment</span>
+      <h3>Celestial Coiffure &amp; Bangles</h3>
+      <p>Crown jasmine braids with a Netti Chutti, Suryaprabha, Rakodi crest, and heavy sculpted Nakshi bangles.</p>
+      <a href="{{ url_for('exhibition', category='Bangles & Kada') }}" style="color:var(--gold-champagne);font-weight:700;font-size:0.86rem;">Explore Bridal Bangles &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Jewelry Quiz Promotional Banner -->
+<section class="section-band" data-reveal>
+  <div class="quiz-promo-banner">
+    <div style="max-width:650px;">
+      <span class="tag tag-emerald"><i class="fa-solid fa-award"></i> Earn 10% Exhibition Privilege</span>
+      <h2 style="font-size:2.35rem;color:var(--ivory);margin:10px 0 8px;">South Indian Traditional Jewelry Quiz</h2>
+      <p style="color:var(--text-muted);font-size:0.96rem;">
+        Answer 10 randomly sampled heritage questions from our 32-question vault. Score 8 out of 10 or higher to unlock a unique single-use 10% discount coupon linked directly to your patron profile.
+      </p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <a href="{{ url_for('quiz') }}" class="btn btn-gold"><i class="fa-solid fa-circle-question"></i> Take Jewelry Quiz</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">My Dashboard</a>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Customer Testimonials -->
+<section class="section-band" data-reveal>
+  <div class="section-head">
+    <div>
+      <span class="tag"><i class="fa-solid fa-quote-left"></i> Patron Stories</span>
+      <h2>Customer Testimonials</h2>
+      <p>Illustrative patron reflections celebrating South Indian bridal aesthetics and digital showroom curation.</p>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="testimonial-card">
+      <div class="testimonial-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+      <p style="font-style:italic;color:var(--ivory);margin-bottom:14px;">"Exploring the Guttapusalu Haram beside the Attigai choker made finalizing our Telugu-Tamil bridal layering effortless."</p>
+      <strong style="color:var(--gold-champagne);font-size:0.86rem;">Ananya Reddy &bull; Hyderabad Showcase Visitor</strong>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+      <p style="font-style:italic;color:var(--ivory);margin-bottom:14px;">"The Heritage Quiz taught our entire family the symbolism behind Netti Chutti, Pusthelu, and Kasu Mala before we shortlisted our pieces."</p>
+      <strong style="color:var(--gold-champagne);font-size:0.86rem;">Meenakshi Sundaram &bull; Chennai Patron</strong>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+      <p style="font-style:italic;color:var(--ivory);margin-bottom:14px;">"Saving our bridal shortlist into the Wishlist and transferring pieces directly into the bag with the 10% quiz reward felt seamless."</p>
+      <strong style="color:var(--gold-champagne);font-size:0.86rem;">Kavya Nair &bull; Bengaluru Preview Guest</strong>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Newsletter Subscription -->
+<section class="section-band" id="newsletter" data-reveal>
+  <div class="newsletter-box">
+    <span class="tag"><i class="fa-regular fa-envelope"></i> Atelier Dispatch</span>
+    <h2 style="font-size:2.15rem;color:var(--ivory);margin:10px 0 8px;">Join the Private Exhibition List</h2>
+    <p style="color:var(--text-muted);max-width:540px;margin:0 auto;">
+      Receive preview notes on seasonal temple collections and South Indian bridal curation highlights.
+    </p>
+    <form method="POST" action="{{ url_for('newsletter_subscribe') }}" class="newsletter-form">
+      <input type="email" name="newsletter_email" class="form-control" required placeholder="Enter your email address" aria-label="Email address" />
+      <button type="submit" class="btn btn-gold">Subscribe</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
