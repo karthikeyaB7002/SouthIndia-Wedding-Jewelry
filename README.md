@@ -1,4 +1,4 @@
- 
+
 # 💎 Sri Anandha Jewelers
 ### Virtual Jewelry Exhibition & Online Shopping Platform
 
@@ -12,7 +12,7 @@ The platform allows users to explore jewelry collections, view product details, 
 
 ---
 
-## 🌟 Key Features
+
 
 ## 🌟 Key Features
 
@@ -283,7 +283,7 @@ Suggestions and contributions are welcome!
 
 **Domain:** E-Commerce | Cloud Computing | Web Technologies
 
-**GitHub:** https://github.com/YOUR-USERNAME
+**GitHub:** https://github.com/karthikeyaB7002 
 
 ---
 
